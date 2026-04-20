@@ -1,0 +1,841 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Meow Talk 🐾 - A Safe Space for You</title>
+
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&family=Nunito:wght@400;600;800;900&family=Caveat:wght@600&display=swap"
+        rel="stylesheet">
+
+    <!-- Tailwind Custom Configuration -->
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        pinkBg: '#FFEBF0',
+                        pinkCard: 'rgba(255, 255, 255, 0.75)',
+                        pinkBorder: '#FFD1DC',
+                        textDark: '#5C4033',
+                        textSoft: '#8B7355',
+                        btnPink: '#FFB6C1',
+                        btnPinkHover: '#FF9EAE',
+                        accentYellow: '#FFFACD',
+                        vintageWhite: '#FDFBF7'
+                    },
+                    fontFamily: {
+                        nunito: ['"Nunito"', 'sans-serif'],
+                        fredoka: ['"Fredoka"', 'sans-serif'],
+                        handwriting: ['"Caveat"', 'cursive']
+                    },
+                    boxShadow: {
+                        'cute': '0 10px 30px -5px rgba(255, 182, 193, 0.4)',
+                        'btn': '0 6px 0 0 rgba(255, 158, 174, 1)',
+                        'btnActive': '0 2px 0 0 rgba(255, 158, 174, 1)',
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        /* Base and Resets */
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            background-color: #FFEBF0;
+            background-image:
+                radial-gradient(#FFD1DC 2px, transparent 2px),
+                radial-gradient(#FFD1DC 2px, transparent 2px);
+            background-size: 60px 60px;
+            background-position: 0 0, 30px 30px;
+            overflow: hidden;
+            color: #5C4033;
+        }
+
+        /* Glassmorphism Panel */
+        .glass-panel {
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            box-shadow: 0 8px 32px 0 rgba(255, 182, 193, 0.3);
+            border: 4px solid #ffffff;
+        }
+
+        /* Step Panels (Transitions) */
+        .step-panel {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            opacity: 0;
+            pointer-events: none;
+            transform: translateY(30px) scale(0.95);
+            transition: opacity 0.6s cubic-bezier(0.4, 0, 0.2, 1), transform 0.6s cubic-bezier(0.4, 0, 0.2, 1);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 2rem;
+        }
+
+        .step-panel.active {
+            opacity: 1;
+            pointer-events: auto;
+            transform: translateY(0) scale(1);
+        }
+
+        /* Cute Inputs */
+        input[type="text"],
+        textarea {
+            background: rgba(255, 255, 255, 0.9);
+            border: 3px solid #FFD1DC;
+            box-shadow: inset 0 2px 5px rgba(0, 0, 0, 0.03);
+            transition: all 0.3s ease;
+            color: #5C4033;
+        }
+
+        input[type="text"]:focus,
+        textarea:focus {
+            outline: none;
+            border-color: #FFB6C1;
+            box-shadow: 0 0 15px rgba(255, 182, 193, 0.5), inset 0 2px 5px rgba(0, 0, 0, 0.03);
+            transform: scale(1.02);
+        }
+
+        textarea {
+            resize: none;
+            scrollbar-width: thin;
+            scrollbar-color: #FFB6C1 #FFF;
+        }
+
+        textarea::-webkit-scrollbar {
+            width: 8px;
+        }
+
+        textarea::-webkit-scrollbar-track {
+            background: #FFF;
+            border-radius: 10px;
+        }
+
+        textarea::-webkit-scrollbar-thumb {
+            background-color: #FFB6C1;
+            border-radius: 10px;
+        }
+
+        /* Cute Button Style */
+        .btn-cute {
+            transition: transform 0.1s;
+        }
+
+        .btn-cute:active {
+            transform: translateY(4px);
+            box-shadow: 0 2px 0 0 rgba(255, 158, 174, 1) !important;
+        }
+
+        /* Mood Range Slider */
+        input[type=range] {
+            -webkit-appearance: none;
+            width: 100%;
+            background: transparent;
+        }
+
+        input[type=range]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            height: 36px;
+            width: 36px;
+            border-radius: 50%;
+            background: #ffffff;
+            border: 4px solid #FFB6C1;
+            cursor: pointer;
+            margin-top: -14px;
+            /* You need to specify a margin in Chrome, but in Firefox and IE it is automatic */
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+            transition: transform 0.2s;
+        }
+
+        input[type=range]::-webkit-slider-thumb:hover {
+            transform: scale(1.15);
+        }
+
+        input[type=range]::-webkit-slider-runnable-track {
+            width: 100%;
+            height: 10px;
+            cursor: pointer;
+            background: #FFE4E1;
+            border-radius: 10px;
+            border: 1px solid #FFD1DC;
+        }
+
+        /* Continuous Animations */
+        @keyframes float {
+            0% {
+                transform: translateY(0px) rotate(0deg);
+            }
+
+            50% {
+                transform: translateY(-15px) rotate(3deg);
+            }
+
+            100% {
+                transform: translateY(0px) rotate(0deg);
+            }
+        }
+
+        .floating-element {
+            animation: float 4s ease-in-out infinite;
+        }
+
+        .floating-element-delayed {
+            animation: float 4.5s ease-in-out 1s infinite;
+        }
+
+        @keyframes pulse-soft {
+
+            0%,
+            100% {
+                transform: scale(1);
+            }
+
+            50% {
+                transform: scale(1.05);
+            }
+        }
+
+        .pulse-heart {
+            animation: pulse-soft 2s infinite;
+            display: inline-block;
+        }
+
+        /* Wavy Text Animation */
+        .wavy-text span {
+            display: inline-block;
+            animation: wave-text 1.5s ease-in-out infinite;
+        }
+
+        @keyframes wave-text {
+
+            0%,
+            100% {
+                transform: translateY(0);
+            }
+
+            50% {
+                transform: translateY(-5px);
+            }
+        }
+
+        /* Particles */
+        .particle {
+            position: absolute;
+            background-size: contain;
+            background-repeat: no-repeat;
+            opacity: 0.6;
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        /* Cat Image Styling */
+        .cat-img {
+            width: 180px;
+            height: 180px;
+            object-fit: contain;
+            filter: drop-shadow(0 10px 15px rgba(255, 182, 193, 0.4));
+            transition: transform 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+
+        .step-panel.active .cat-img {
+            transform: scale(1) translateY(0);
+        }
+
+        .step-panel:not(.active) .cat-img {
+            transform: scale(0.5) translateY(50px);
+        }
+
+        /* Selection styling */
+        ::selection {
+            background-color: #FFB6C1;
+            color: #fff;
+        }
+
+        /* Progress Dots */
+        .progress-dot {
+            transition: all 0.3s ease;
+        }
+
+        .progress-dot.active {
+            background-color: #FF9EAE;
+            transform: scale(1.3);
+        }
+
+        /* Day Buttons */
+        .day-btn {
+            transition: all 0.2s ease;
+        }
+
+        .day-btn.selected {
+            background-color: #FFB6C1;
+            color: white;
+            border-color: #FF9EAE;
+            transform: scale(1.05);
+            box-shadow: 0 4px 15px rgba(255, 182, 193, 0.6);
+        }
+    </style>
+</head>
+
+<body class="font-nunito antialiased min-h-screen w-full flex items-center justify-center p-4 md:p-8">
+
+    <!-- Flowers Background Particles Container -->
+    <div id="particles" class="fixed inset-0 pointer-events-none z-0"></div>
+
+    <!-- Main Container -->
+    <div class="relative w-full max-w-2xl h-[85vh] md:h-[800px] z-10 flex flex-col">
+
+        <!-- App Window -->
+        <div
+            class="glass-panel w-full h-full bg-pinkCard rounded-[40px] flex flex-col relative overflow-hidden shadow-cute">
+
+            <!-- Header Progress Bar (Hidden on Welcome & End) -->
+            <div id="progress-container"
+                class="absolute top-6 left-0 w-full flex justify-center gap-2 z-20 opacity-0 transition-opacity duration-500">
+                <!-- Dots injected via JS -->
+            </div>
+
+            <!-- Content Area -->
+            <div class="relative flex-grow flex items-center justify-center w-full h-full">
+
+                <!-- [STEP 0] Welcome Screen -->
+                <div id="step-0" class="step-panel active">
+                    <img src="1.jpg" alt="Welcoming cat" class="cat-img floating-element mb-6"
+                        onerror="this.src='data:image/svg+xml;utf8,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><circle cx=%2250%22 cy=%2250%22 r=%2240%22 fill=%22%23FFB6C1%22/></svg>'">
+                    <h1 class="font-fredoka text-4xl md:text-5xl text-center text-textDark mb-4">
+                        Welcome to <span class="text-[#FF9EAE]">Meow Talk</span>
+                    </h1>
+                    <p
+                        class="text-center font-nunito font-semibold text-lg md:text-xl text-textSoft leading-relaxed max-w-md mb-8">
+                        Hi there! I'm so incredibly happy you found your way here. Take a deep, deep breath... You are
+                        safe here. I will be your little listener today. 🐾<br><br>Shall we begin?
+                    </p>
+                    <button onclick="nextStep()"
+                        class="btn-cute bg-btnPink font-fredoka text-xl text-white py-3 px-10 rounded-full shadow-btn hover:bg-btnPinkHover">
+                        Yes, let's start! ✨
+                    </button>
+                </div>
+
+                <!-- [STEP 1] Name -->
+                <div id="step-1" class="step-panel">
+                    <img src="2.jpg" alt="Curious cat" class="cat-img floating-element mb-6"
+                        onerror="fallbackImage(this)">
+                    <h2 class="font-fredoka text-3xl text-center mb-6">First things first... <br>What is your beautiful
+                        name?</h2>
+                    <input type="text" id="input-name" placeholder="Type your name here..."
+                        class="w-full max-w-sm text-center font-fredoka text-2xl py-4 px-6 rounded-2xl mb-8 placeholder-[#D2B48C]">
+                    <button onclick="validateAndNext('input-name')"
+                        class="btn-cute bg-white border-2 border-btnPink font-fredoka text-lg text-btnPinkHover py-2 px-8 rounded-full shadow-[0_4px_0_0_rgba(255,182,193,1)] hover:bg-[#FFFACD]">
+                        Continue ➜
+                    </button>
+                </div>
+
+                <!-- [STEP 2] Hobby -->
+                <div id="step-2" class="step-panel">
+                    <img src="3.jpg" alt="Playful cat" class="cat-img floating-element mb-4"
+                        onerror="fallbackImage(this)">
+                    <h2 class="font-fredoka text-3xl text-center mb-3">Hi <span
+                            class="user-name text-[#FF9EAE]"></span>! 👋</h2>
+                    <p class="font-nunito text-lg text-center text-textSoft mb-5">To get to know you better, what's a
+                        hobby you enjoy doing?</p>
+                    <input type="text" id="input-hobby" placeholder="e.g. Reading, gaming, sleeping..."
+                        class="w-full max-w-sm text-center font-fredoka text-xl py-4 px-6 rounded-2xl mb-4 placeholder-[#D2B48C]">
+                    <div class="flex flex-wrap justify-center gap-2 max-w-sm mb-6">
+                        <button class="bg-[#FFE4E1] hover:bg-[#FFB6C1] text-[#5C4033] px-3 py-1.5 rounded-full font-nunito font-bold transition-all border border-[#FFD1DC] text-sm" onclick="fillAndNext('input-hobby', 'Reading 📚')">Reading 📚</button>
+                        <button class="bg-[#FFE4E1] hover:bg-[#FFB6C1] text-[#5C4033] px-3 py-1.5 rounded-full font-nunito font-bold transition-all border border-[#FFD1DC] text-sm" onclick="fillAndNext('input-hobby', 'Gaming 🎮')">Gaming 🎮</button>
+                        <button class="bg-[#FFE4E1] hover:bg-[#FFB6C1] text-[#5C4033] px-3 py-1.5 rounded-full font-nunito font-bold transition-all border border-[#FFD1DC] text-sm" onclick="fillAndNext('input-hobby', 'Sleeping 😴')">Sleeping 😴</button>
+                        <button class="bg-[#FFE4E1] hover:bg-[#FFB6C1] text-[#5C4033] px-3 py-1.5 rounded-full font-nunito font-bold transition-all border border-[#FFD1DC] text-sm" onclick="fillAndNext('input-hobby', 'Movies 🍿')">Movies 🍿</button>
+                    </div>
+                    <div class="flex gap-4">
+                        <button onclick="prevStep()"
+                            class="bg-gray-100 font-fredoka text-gray-500 py-2 px-6 rounded-full hover:bg-gray-200 transition">Back</button>
+                        <button onclick="validateAndNext('input-hobby')"
+                            class="btn-cute bg-btnPink font-fredoka text-lg text-white py-2 px-8 rounded-full shadow-btn hover:bg-btnPinkHover">Meow
+                            ➜</button>
+                    </div>
+                </div>
+
+                <!-- [STEP 3] Color -->
+                <div id="step-3" class="step-panel">
+                    <img src="4.png" alt="Colorful cat" class="cat-img floating-element-delayed mb-4"
+                        onerror="fallbackImage(this)">
+                    <h2 class="font-fredoka text-3xl text-center mb-3">Ooh, that sounds fun! 🎨</h2>
+                    <p class="font-nunito text-lg text-center text-textSoft mb-5">And what is your favorite color? Let
+                        me imagine the world in that shade...</p>
+                    <input type="text" id="input-color" placeholder="e.g. Soft pink, sky blue..."
+                        class="w-full max-w-sm text-center font-fredoka text-xl py-4 px-6 rounded-2xl mb-4 placeholder-[#D2B48C]">
+                    <div class="flex flex-wrap justify-center gap-2 max-w-sm mb-6">
+                        <button class="bg-[#FFE4E1] hover:bg-[#FFB6C1] text-[#5C4033] px-3 py-1.5 rounded-full font-nunito font-bold transition-all border border-[#FFD1DC] text-sm" onclick="fillAndNext('input-color', 'Soft Pink 🌸')">Soft Pink 🌸</button>
+                        <button class="bg-[#FFE4E1] hover:bg-[#FFB6C1] text-[#5C4033] px-3 py-1.5 rounded-full font-nunito font-bold transition-all border border-[#FFD1DC] text-sm" onclick="fillAndNext('input-color', 'Sky Blue ☁️')">Sky Blue ☁️</button>
+                        <button class="bg-[#FFE4E1] hover:bg-[#FFB6C1] text-[#5C4033] px-3 py-1.5 rounded-full font-nunito font-bold transition-all border border-[#FFD1DC] text-sm" onclick="fillAndNext('input-color', 'Matcha Green 🍵')">Matcha Green 🍵</button>
+                        <button class="bg-[#FFE4E1] hover:bg-[#FFB6C1] text-[#5C4033] px-3 py-1.5 rounded-full font-nunito font-bold transition-all border border-[#FFD1DC] text-sm" onclick="fillAndNext('input-color', 'Lilac 💜')">Lilac 💜</button>
+                    </div>
+                    <div class="flex gap-4">
+                        <button onclick="prevStep()"
+                            class="bg-gray-100 font-fredoka text-gray-500 py-2 px-6 rounded-full hover:bg-gray-200 transition">Back</button>
+                        <button onclick="validateAndNext('input-color')"
+                            class="btn-cute bg-btnPink font-fredoka text-lg text-white py-2 px-8 rounded-full shadow-btn hover:bg-btnPinkHover">Pawsome
+                            ➜</button>
+                    </div>
+                </div>
+
+                <!-- [STEP 4] Food -->
+                <div id="step-4" class="step-panel">
+                    <img src="5.png" alt="Hungry cat" class="cat-img floating-element mb-4"
+                        onerror="fallbackImage(this)">
+                    <h2 class="font-fredoka text-3xl text-center mb-3">Yummy! 🤤</h2>
+                    <p class="font-nunito text-lg text-center text-textSoft mb-5">If you could eat your absolute
+                        favorite food right now, what would it be?</p>
+                    <input type="text" id="input-food" placeholder="e.g. Pizza, ice cream, sushi..."
+                        class="w-full max-w-sm text-center font-fredoka text-xl py-4 px-6 rounded-2xl mb-4 placeholder-[#D2B48C]">
+                    <div class="flex flex-wrap justify-center gap-2 max-w-sm mb-6">
+                        <button class="bg-[#FFE4E1] hover:bg-[#FFB6C1] text-[#5C4033] px-3 py-1.5 rounded-full font-nunito font-bold transition-all border border-[#FFD1DC] text-sm" onclick="fillAndNext('input-food', 'Pizza 🍕')">Pizza 🍕</button>
+                        <button class="bg-[#FFE4E1] hover:bg-[#FFB6C1] text-[#5C4033] px-3 py-1.5 rounded-full font-nunito font-bold transition-all border border-[#FFD1DC] text-sm" onclick="fillAndNext('input-food', 'Ice Cream 🍦')">Ice Cream 🍦</button>
+                        <button class="bg-[#FFE4E1] hover:bg-[#FFB6C1] text-[#5C4033] px-3 py-1.5 rounded-full font-nunito font-bold transition-all border border-[#FFD1DC] text-sm" onclick="fillAndNext('input-food', 'Sushi 🍣')">Sushi 🍣</button>
+                        <button class="bg-[#FFE4E1] hover:bg-[#FFB6C1] text-[#5C4033] px-3 py-1.5 rounded-full font-nunito font-bold transition-all border border-[#FFD1DC] text-sm" onclick="fillAndNext('input-food', 'Spicy Noodle 🍜')">Spicy Noodle 🍜</button>
+                    </div>
+                    <div class="flex gap-4">
+                        <button onclick="prevStep()"
+                            class="bg-gray-100 font-fredoka text-gray-500 py-2 px-6 rounded-full hover:bg-gray-200 transition">Back</button>
+                        <button onclick="validateAndNext('input-food')"
+                            class="btn-cute bg-btnPink font-fredoka text-lg text-white py-2 px-8 rounded-full shadow-btn hover:bg-btnPinkHover">Delicious
+                            ➜</button>
+                    </div>
+                </div>
+
+                <!-- [STEP 5] Music -->
+                <div id="step-5" class="step-panel">
+                    <img src="6.png" alt="Listening cat" class="cat-img floating-element-delayed mb-4"
+                        onerror="fallbackImage(this)">
+                    <h2 class="font-fredoka text-3xl text-center mb-3">Music to my ears 🎵</h2>
+                    <p class="font-nunito text-lg text-center text-textSoft mb-5">What kind of music are you loving
+                        lately? Or what song is stuck in your head?</p>
+                    <input type="text" id="input-music" placeholder="Song or genre..."
+                        class="w-full max-w-sm text-center font-fredoka text-xl py-4 px-6 rounded-2xl mb-4 placeholder-[#D2B48C]">
+                    <div class="flex flex-wrap justify-center gap-2 max-w-sm mb-6">
+                        <button class="bg-[#FFE4E1] hover:bg-[#FFB6C1] text-[#5C4033] px-3 py-1.5 rounded-full font-nunito font-bold transition-all border border-[#FFD1DC] text-sm" onclick="fillAndNext('input-music', 'Pop 🎤')">Pop 🎤</button>
+                        <button class="bg-[#FFE4E1] hover:bg-[#FFB6C1] text-[#5C4033] px-3 py-1.5 rounded-full font-nunito font-bold transition-all border border-[#FFD1DC] text-sm" onclick="fillAndNext('input-music', 'Lofi / Chill ☕')">Lofi / Chill ☕</button>
+                        <button class="bg-[#FFE4E1] hover:bg-[#FFB6C1] text-[#5C4033] px-3 py-1.5 rounded-full font-nunito font-bold transition-all border border-[#FFD1DC] text-sm" onclick="fillAndNext('input-music', 'K-Pop 💖')">K-Pop 💖</button>
+                        <button class="bg-[#FFE4E1] hover:bg-[#FFB6C1] text-[#5C4033] px-3 py-1.5 rounded-full font-nunito font-bold transition-all border border-[#FFD1DC] text-sm" onclick="fillAndNext('input-music', 'Acoustic 🎸')">Acoustic 🎸</button>
+                    </div>
+                    <div class="flex gap-4">
+                        <button onclick="prevStep()"
+                            class="bg-gray-100 font-fredoka text-gray-500 py-2 px-6 rounded-full hover:bg-gray-200 transition">Back</button>
+                        <button onclick="validateAndNext('input-music')"
+                            class="btn-cute bg-btnPink font-fredoka text-lg text-white py-2 px-8 rounded-full shadow-btn hover:bg-btnPinkHover">Next
+                            ➜</button>
+                    </div>
+                </div>
+
+                <!-- [STEP 6] Mood -->
+                <div id="step-6" class="step-panel">
+                    <img src="7.png" alt="Mood cat" class="cat-img floating-element mb-2" onerror="fallbackImage(this)">
+                    <h2 class="font-fredoka text-3xl text-center mb-2">How are you feeling inside?</h2>
+                    <p class="font-nunito text-lg text-center text-textSoft mb-6">Rate your mood today, from "not great"
+                        to "purr-fect!"</p>
+
+                    <div class="w-full max-w-md mb-8 px-4">
+                        <div class="flex justify-between w-full mb-3 text-3xl">
+                            <span>🌧️</span>
+                            <span id="mood-emoji" class="text-5xl transition-transform transform duration-300">😐</span>
+                            <span>☀️</span>
+                        </div>
+                        <input type="range" id="input-mood" min="1" max="10" value="5" oninput="updateMoodEmoji()"
+                            class="w-full">
+                    </div>
+
+                    <div class="flex gap-4">
+                        <button onclick="prevStep()"
+                            class="bg-gray-100 font-fredoka text-gray-500 py-2 px-6 rounded-full hover:bg-gray-200 transition">Back</button>
+                        <button onclick="nextStep()"
+                            class="btn-cute bg-btnPink font-fredoka text-lg text-white py-2 px-8 rounded-full shadow-btn hover:bg-btnPinkHover">Continue
+                            ➜</button>
+                    </div>
+                </div>
+
+                <!-- [STEP 7] Day Feeling -->
+                <div id="step-7" class="step-panel">
+                    <img src="8.png" alt="Thinking cat" class="cat-img floating-element-delayed mb-4"
+                        onerror="fallbackImage(this)">
+                    <h2 class="font-fredoka text-3xl text-center mb-6">How did your day feel today?</h2>
+
+                    <div class="flex flex-col gap-3 w-full max-w-sm mb-8">
+                        <button
+                            class="day-btn bg-white border-2 border-[#FFD1DC] font-fredoka text-xl py-3 rounded-2xl hover:bg-[#FFEBF0]"
+                            onclick="selectDay(this, 'good')">It was a good day! ✨</button>
+                        <button
+                            class="day-btn bg-white border-2 border-[#FFD1DC] font-fredoka text-xl py-3 rounded-2xl hover:bg-[#FFEBF0]"
+                            onclick="selectDay(this, 'okay')">Just an okay day 🌤️</button>
+                        <button
+                            class="day-btn bg-white border-2 border-[#FFD1DC] font-fredoka text-xl py-3 rounded-2xl hover:bg-[#FFEBF0]"
+                            onclick="selectDay(this, 'heavy')">A bit heavy & exhausting 🌧️</button>
+                    </div>
+                    <input type="hidden" id="input-day" value="">
+
+                    <div class="flex gap-4">
+                        <button onclick="prevStep()"
+                            class="bg-gray-100 font-fredoka text-gray-500 py-2 px-6 rounded-full hover:bg-gray-200 transition">Back</button>
+                        <button onclick="validateAndNext('input-day', true)"
+                            class="btn-cute bg-btnPink font-fredoka text-lg text-white py-2 px-8 rounded-full shadow-btn hover:bg-btnPinkHover opacity-50 cursor-not-allowed"
+                            id="btn-step7-next" disabled>Almost there ➜</button>
+                    </div>
+                </div>
+
+                <!-- [STEP 8] Vent Space -->
+                <div id="step-8" class="step-panel">
+                    <img src="9.png" alt="Comforting cat" class="cat-img mb-2" style="width:140px; height:140px;"
+                        onerror="fallbackImage(this)">
+                    <h2 class="font-fredoka text-2xl text-center mb-2">This is a safe space, <span
+                            class="user-name text-[#FF9EAE]"></span>.</h2>
+                    <p class="font-nunito text-base text-center text-textSoft mb-4 max-w-lg">If things feel heavy,
+                        please pour your heart out. Tell me what's on your mind... I'm listening with no judgment.</p>
+
+                    <textarea id="input-vent" rows="5"
+                        class="w-full max-w-lg text-lg font-nunito p-4 rounded-2xl mb-6 placeholder-[#D2B48C]"
+                        placeholder="I felt really overwhelmed today because..."></textarea>
+
+                    <div class="flex gap-4">
+                        <button onclick="prevStep()"
+                            class="bg-gray-100 font-fredoka text-gray-500 py-2 px-6 rounded-full hover:bg-gray-200 transition">Back</button>
+                        <button onclick="finishChat()"
+                            class="btn-cute bg-white border-2 border-[#FF9EAE] font-fredoka text-lg text-[#FF9EAE] py-2 px-8 rounded-full shadow-[0_4px_0_0_rgba(255,158,174,1)] hover:bg-[#FFFACD]">Wrap
+                            it up 💌</button>
+                    </div>
+                </div>
+
+                <!-- [END STEP] Comfort & Closure -->
+                <div id="step-9" class="step-panel"
+                    style="justify-content: flex-start; padding-top: 3rem; overflow-y: auto;">
+                    <img src="10.png" alt="Loving hugging cat" class="cat-img floating-element mb-2"
+                        onerror="fallbackImage(this)">
+
+                    <h1 class="font-fredoka text-3xl md:text-4xl text-center text-[#FF9EAE] mb-4">
+                        You did amazing today, <span class="user-name"></span>! <span class="pulse-heart">💖</span>
+                    </h1>
+
+                    <div class="bg-white/60 p-6 rounded-3xl border border-white mb-6 max-w-lg text-center shadow-sm">
+                        <p class="font-nunito font-semibold text-lg text-textDark mb-4 leading-relaxed">
+                            Thank you for sharing your heart with me. I read every word you wrote, and I want you to
+                            know: your feelings are entirely valid.
+                        </p>
+                        <p class="font-handwriting text-2xl text-[#8B7355] mb-2 leading-relaxed">
+                            It's okay to not be okay all the time. Sometimes just getting through the day is a huge
+                            victory. You are stronger than you think. 🌻
+                        </p>
+                    </div>
+
+                    <div
+                        class="bg-[#FFFACD]/80 p-5 rounded-[20px] mb-8 w-full max-w-md border-2 border-white text-center shadow-sm">
+                        <p class="font-fredoka text-xl text-textDark mb-2">Gentle Reminders For You: 📝</p>
+                        <ul class="text-left font-nunito font-bold text-textSoft text-lg space-y-2 inline-block">
+                            <li>💧 Have you drank a glass of water?</li>
+                            <li>🍱 Don't forget to eat something yummy! 🥲</li>
+                            <li>🛏️ Give your body the rest it deserves.</li>
+                            <li>🎵 Listen to your favorite song again.</li>
+                        </ul>
+                    </div>
+
+                    <p class="font-nunito font-semibold text-center text-textSoft mb-4">
+                        If you still feel heavy and need a human to talk to, my human friend Zella is here to listen and
+                        comfort you further. Don't hesitate to reach out!
+                    </p>
+
+                    <a href="https://t.me/zella" target="_blank"
+                        class="btn-cute bg-[#0088cc] text-white font-fredoka text-xl py-4 px-10 rounded-full shadow-[0_6px_0_0_#005580] hover:bg-[#0099e6] flex items-center gap-3 mb-10 decoration-none">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none"
+                            stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <line x1="22" y1="2" x2="11" y2="13"></line>
+                            <polygon points="22 2 15 22 11 13 2 9 22 2"></polygon>
+                        </svg>
+                        Chat with @zella
+                    </a>
+                </div>
+
+            </div>
+        </div>
+    </div>
+
+    <script>
+        /* --- STATE MANAGEMENT --- */
+        let currentStep = 0;
+        const totalSteps = 10; // 0 to 9
+        const data = {
+            name: "",
+            hobby: "",
+            color: "",
+            food: "",
+            music: "",
+            mood: 5,
+            dayType: "",
+            vent: ""
+        };
+
+        /* --- INITIALIZATION --- */
+        document.addEventListener('DOMContentLoaded', () => {
+            createParticleBackground();
+            createProgressDots();
+
+            // Add Enter key listener for inputs
+            const inputs = document.querySelectorAll('input[type="text"]');
+            inputs.forEach(input => {
+                input.addEventListener('keypress', function (e) {
+                    if (e.key === 'Enter') {
+                        const stepBtn = this.parentElement.querySelector('button:last-child');
+                        if (stepBtn) stepBtn.click();
+                    }
+                });
+            });
+        });
+
+        /* --- NAVIGATION LOGIC --- */
+        function nextStep() {
+            if (currentStep >= totalSteps - 1) return;
+
+            // Hide current
+            document.getElementById(`step-${currentStep}`).classList.remove('active');
+
+            // Update progress
+            currentStep++;
+            updateUI();
+
+            // Show next
+            setTimeout(() => {
+                document.getElementById(`step-${currentStep}`).classList.add('active');
+            }, 50); // slight delay forces reflow for CSS transition
+        }
+
+        function prevStep() {
+            if (currentStep <= 0) return;
+
+            document.getElementById(`step-${currentStep}`).classList.remove('active');
+            currentStep--;
+            updateUI();
+
+            setTimeout(() => {
+                document.getElementById(`step-${currentStep}`).classList.add('active');
+            }, 50);
+        }
+
+        function validateAndNext(inputId, isHidden = false) {
+            const el = document.getElementById(inputId);
+            const val = el.value.trim();
+
+            if (!val) {
+                // Shake animation for validation
+                el.parentElement.classList.add('animate-pulse');
+                setTimeout(() => el.parentElement.classList.remove('animate-pulse'), 500);
+                return;
+            }
+
+            // Save data
+            const key = inputId.split('-')[1];
+            if (key) data[key] = val;
+
+            nextStep();
+        }
+
+        function fillAndNext(inputId, value) {
+            document.getElementById(inputId).value = value;
+            validateAndNext(inputId);
+        }
+
+        function finishChat() {
+            // Save vent text optionally
+            data.vent = document.getElementById('input-vent').value;
+            nextStep();
+
+            // Fireworks or extra happy animation for reaching the end
+            generateHappinessBursts();
+        }
+
+        /* --- UI UPDATES --- */
+        function updateUI() {
+            // Update progress dots visibility
+            const progContainer = document.getElementById('progress-container');
+            if (currentStep > 0 && currentStep < totalSteps - 1) {
+                progContainer.classList.remove('opacity-0');
+                progContainer.classList.add('opacity-100');
+            } else {
+                progContainer.classList.add('opacity-0');
+                progContainer.classList.remove('opacity-100');
+            }
+
+            // Update active dot
+            document.querySelectorAll('.progress-dot').forEach((dot, index) => {
+                // currentStep 1 maps to dot index 0
+                if (index === currentStep - 1) {
+                    dot.classList.add('active', 'w-4');
+                    dot.classList.remove('w-2', 'bg-white/50');
+                } else {
+                    dot.classList.remove('active', 'w-4');
+                    dot.classList.add('w-2', 'bg-white/50');
+                    if (index < currentStep - 1) {
+                        dot.classList.add('bg-[#FF9EAE]'); // past steps
+                    }
+                }
+            });
+
+            // Re-populate names globally
+            if (data.name) {
+                document.querySelectorAll('.user-name').forEach(el => {
+                    el.textContent = data.name;
+                });
+            }
+
+            // Update background color softly based on mood (Step 7 logic example)
+            if (currentStep === 9) { // specific dynamic colors for ending?
+                // do nothing for now, it's pretty
+            }
+        }
+
+        function createProgressDots() {
+            const container = document.getElementById('progress-container');
+            // We have steps 1 to 8 (8 steps in between)
+            for (let i = 0; i < 8; i++) {
+                const dot = document.createElement('div');
+                dot.className = `progress-dot w-2 h-2 rounded-full bg-white/60`;
+                container.appendChild(dot);
+            }
+        }
+
+        /* --- STEP SPECIFIC LOGIC --- */
+
+        // Step 6: Mood Emoji Slider
+        function updateMoodEmoji() {
+            const slider = document.getElementById('input-mood');
+            const emojiEl = document.getElementById('mood-emoji');
+            const val = parseInt(slider.value);
+            data.mood = val;
+
+            let emoji = "😐";
+            if (val <= 2) emoji = "😭";
+            else if (val <= 4) emoji = "🥺";
+            else if (val <= 6) emoji = "😐";
+            else if (val <= 8) emoji = "😊";
+            else emoji = "🥰";
+
+            // Add pop out effect
+            emojiEl.style.transform = 'scale(1.4)';
+            setTimeout(() => emojiEl.style.transform = 'scale(1)', 150);
+            emojiEl.textContent = emoji;
+        }
+
+        // Step 7: Select Day button logic
+        function selectDay(btn, type) {
+            // reset all
+            document.querySelectorAll('.day-btn').forEach(b => b.classList.remove('selected'));
+            // select targeted
+            btn.classList.add('selected');
+            document.getElementById('input-day').value = type;
+            data.dayType = type;
+
+            // Enable next button
+            const nextBtn = document.getElementById('btn-step7-next');
+            nextBtn.disabled = false;
+            nextBtn.classList.remove('opacity-50', 'cursor-not-allowed');
+        }
+
+        /* --- VISUAL EFFECTS (CSS & JS Particles) --- */
+
+        // Helper inline SVG for fallback
+        function fallbackImage(img) {
+            img.onerror = null; // prevents infinite loop
+            img.src = 'data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><circle cx="50" cy="50" r="40" fill="%23FFE4E1" stroke="%23FFB6C1" stroke-width="4"/><circle cx="35" cy="45" r="5" fill="%235C4033"/><circle cx="65" cy="45" r="5" fill="%235C4033"/><path d="M40 60 Q50 70 60 60" stroke="%235C4033" stroke-width="3" stroke-linecap="round" fill="none"/></svg>';
+        }
+
+        // Generate slow-moving flower particles in background
+        function createParticleBackground() {
+            const container = document.getElementById('particles');
+            const particleCount = 20;
+
+            const flw1 = `url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 30 30"><circle cx="15" cy="10" r="6" fill="%23FFFFFF" opacity="0.8"/><circle cx="10" cy="15" r="6" fill="%23FFFFFF" opacity="0.8"/><circle cx="20" cy="15" r="6" fill="%23FFFFFF" opacity="0.8"/><circle cx="15" cy="20" r="6" fill="%23FFFFFF" opacity="0.8"/><circle cx="15" cy="15" r="4" fill="%23FFD1DC"/></svg>')`;
+            const flw2 = `url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 30 30"><path d="M15 5 C20 -5 30 5 15 25 C0 5 10 -5 15 5 Z" fill="%23FFB6C1" opacity="0.6"/></svg>')`;
+
+            const shapes = [flw1, flw1, flw2];
+
+            for (let i = 0; i < particleCount; i++) {
+                const el = document.createElement('div');
+                el.className = 'particle';
+
+                // Random properties
+                const size = Math.random() * 20 + 15; // 15px to 35px
+                const xPos = Math.random() * 100; // 0 to 100vw
+                const yPos = Math.random() * 100; // 0 to 100vh
+                const dur = Math.random() * 20 + 20; // 20s to 40s duration
+                const delay = Math.random() * 10;
+
+                el.style.width = `${size}px`;
+                el.style.height = `${size}px`;
+                el.style.left = `${xPos}vw`;
+                el.style.top = `${yPos}vh`;
+                el.style.backgroundImage = shapes[Math.floor(Math.random() * shapes.length)];
+
+                // keyframes generated via JS for each
+                el.animate([
+                    { transform: `translate(0, 0) rotate(0deg)` },
+                    { transform: `translate(${Math.random() * 100 - 50}px, -${100 + Math.random() * 100}vh) rotate(${Math.random() * 360}deg)` }
+                ], {
+                    duration: dur * 1000,
+                    delay: delay * 1000,
+                    iterations: Infinity,
+                    direction: 'normal'
+                });
+
+                container.appendChild(el);
+            }
+        }
+
+        function generateHappinessBursts() {
+            // simple tiny heart bursts logic around screen
+            const container = document.getElementById('particles');
+            for (let i = 0; i < 15; i++) {
+                const el = document.createElement('div');
+                el.innerText = '💖';
+                el.style.position = 'absolute';
+                el.style.left = '50%';
+                el.style.top = '50%';
+                el.style.fontSize = (Math.random() * 20 + 10) + 'px';
+                el.style.zIndex = 50;
+                container.appendChild(el);
+
+                const angle = Math.random() * Math.PI * 2;
+                const distance = Math.random() * 300 + 100;
+                const tx = Math.cos(angle) * distance;
+                const ty = Math.sin(angle) * distance;
+
+                el.animate([
+                    { transform: 'translate(-50%, -50%) scale(0)', opacity: 1 },
+                    { transform: `translate(calc(-50% + ${tx}px), calc(-50% + ${ty}px)) scale(1.5)`, opacity: 0 }
+                ], {
+                    duration: 1000 + Math.random() * 1000,
+                    easing: 'ease-out',
+                    fill: 'forwards'
+                });
+
+                setTimeout(() => el.remove(), 2500);
+            }
+        }
+
+    </script>
+</body>
+
+</html>

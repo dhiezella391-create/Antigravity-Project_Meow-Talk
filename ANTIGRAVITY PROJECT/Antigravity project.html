@@ -1,0 +1,1619 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Meow Talk 🐾 - A Safe Space for You</title>
+
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&family=Nunito:wght@400;600;800;900&family=Caveat:wght@600&display=swap"
+        rel="stylesheet">
+
+    <!-- Tailwind Custom Configuration -->
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        pinkBg: '#FFEBF0',
+                        pinkCard: 'rgba(255, 255, 255, 0.8)',
+                        pinkBorder: '#FFD1DC',
+                        lilacBg: '#E6E6FA',
+                        blueBg: '#F0F8FF',
+                        textDark: '#5C4033',
+                        textSoft: '#8B7355',
+                        btnPink: '#FFB6C1',
+                        btnPinkHover: '#FF9EAE',
+                        accentYellow: '#FFFACD',
+                        vintageWhite: '#FDFBF7',
+                        softBlue: '#B0E0E6',
+                        softLilac: '#D8BFD8',
+                        softMint: '#B2FBA5'
+                    },
+                    fontFamily: {
+                        nunito: ['"Nunito"', 'sans-serif'],
+                        fredoka: ['"Fredoka"', 'sans-serif'],
+                        handwriting: ['"Caveat"', 'cursive']
+                    },
+                    boxShadow: {
+                        'cute': '0 15px 40px -10px rgba(255, 182, 193, 0.5)',
+                        'btn': '0 8px 0 0 rgba(255, 158, 174, 1)',
+                        'btnActive': '0 2px 0 0 rgba(255, 158, 174, 1)',
+                        'soft': '0 10px 25px rgba(0, 0, 0, 0.05)',
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        /* Base and Resets */
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            background: linear-gradient(135deg, #FFEBF0 0%, #E6E6FA 50%, #F0F8FF 100%);
+            background-attachment: fixed;
+            overflow: hidden;
+            color: #5C4033;
+            height: 100vh;
+            width: 100vw;
+        }
+
+        /* Glassmorphism Panel */
+        .glass-panel {
+            backdrop-filter: blur(15px);
+            -webkit-backdrop-filter: blur(15px);
+            box-shadow: 0 20px 50px rgba(255, 182, 193, 0.4);
+            border: 6px solid #ffffff;
+            transition: all 0.5s ease;
+        }
+
+        /* Step Panels (Transitions) */
+        .step-panel {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            opacity: 0;
+            pointer-events: none;
+            transform: translateY(40px) scale(0.9);
+            transition: all 0.8s cubic-bezier(0.34, 1.56, 0.64, 1);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 2.5rem;
+        }
+
+        .step-panel.active {
+            opacity: 1;
+            pointer-events: auto;
+            transform: translateY(0) scale(1);
+        }
+
+        /* Cute Inputs */
+        input[type="text"],
+        textarea {
+            background: rgba(255, 255, 255, 0.95);
+            border: 4px solid #FFD1DC;
+            box-shadow: 0 4px 10px rgba(255, 182, 193, 0.1);
+            transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            color: #5C4033;
+        }
+
+        input[type="text"]:focus,
+        textarea:focus {
+            outline: none;
+            border-color: #FFB6C1;
+            box-shadow: 0 10px 20px rgba(255, 182, 193, 0.3);
+            transform: scale(1.05);
+        }
+
+        /* Cute Button Style */
+        .btn-cute {
+            transition: all 0.2s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            cursor: pointer;
+        }
+
+        .btn-cute:hover {
+            transform: translateY(-4px) scale(1.05);
+        }
+
+        .btn-cute:active {
+            transform: translateY(4px) scale(0.95);
+            box-shadow: 0 2px 0 0 rgba(255, 158, 174, 1) !important;
+        }
+
+        /* Interactive Selectable Cards */
+        .select-card {
+            background: white;
+            border: 3px solid #FFD1DC;
+            border-radius: 20px;
+            padding: 1rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 0.5rem;
+            width: 110px;
+            text-align: center;
+            box-shadow: 0 4px 0 0 #FFD1DC;
+        }
+
+        .select-card:hover {
+            transform: translateY(-5px);
+            background: #FFEBF0;
+            border-color: #FFB6C1;
+            box-shadow: 0 8px 0 0 #FFB6C1;
+        }
+
+        .select-card.selected {
+            background: #FFB6C1;
+            color: white;
+            border-color: white;
+            transform: translateY(2px);
+            box-shadow: 0 2px 0 0 #FF9EAE;
+        }
+
+        /* Color Chips */
+        .color-chip {
+            width: 50px;
+            height: 50px;
+            border-radius: 15px;
+            border: 3px solid white;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1);
+        }
+
+        .color-chip:hover {
+            transform: scale(1.2) rotate(10deg);
+        }
+
+        .color-chip.selected {
+            transform: scale(1.3);
+            border-color: #5C4033;
+        }
+
+        /* Animations */
+        @keyframes blob {
+
+            0%,
+            100% {
+                border-radius: 60% 40% 30% 70% / 60% 30% 70% 40%;
+            }
+
+            50% {
+                border-radius: 30% 60% 70% 40% / 50% 60% 30% 60%;
+            }
+        }
+
+        @keyframes bounce-soft {
+
+            0%,
+            100% {
+                transform: translateY(0);
+            }
+
+            50% {
+                transform: translateY(-15px);
+            }
+        }
+
+        @keyframes fadeInScale {
+            from {
+                opacity: 0;
+                transform: scale(0.8);
+            }
+
+            to {
+                opacity: 1;
+                transform: scale(1);
+            }
+        }
+
+        @keyframes typewriter {
+            from {
+                width: 0;
+            }
+
+            to {
+                width: 100%;
+            }
+        }
+
+        .cat-img {
+            width: 180px;
+            height: 180px;
+            object-fit: cover;
+            border: 8px solid #FFF;
+            box-shadow: 0 15px 35px rgba(255, 182, 193, 0.5);
+            animation: blob 8s ease-in-out infinite, bounce-soft 4s ease-in-out infinite;
+            filter: drop-shadow(0 10px 15px rgba(255, 182, 193, 0.4));
+            transition: transform 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+
+        .typing-text {
+            overflow: hidden;
+            white-space: nowrap;
+            margin: 0 auto;
+            letter-spacing: .05em;
+            animation: typewriter 1.5s steps(40, end);
+        }
+
+        /* Particles */
+        .particle {
+            position: absolute;
+            background-size: contain;
+            background-repeat: no-repeat;
+            opacity: 0.4;
+            pointer-events: none;
+            z-index: 0;
+            filter: blur(1px);
+        }
+
+        /* Selection styling */
+        ::selection {
+            background-color: #FFB6C1;
+            color: #fff;
+        }
+
+        /* Custom Scrollbar */
+        .custom-scroll {
+            scrollbar-width: thin;
+            scrollbar-color: #FFB6C1 #FFF;
+        }
+
+        .custom-scroll::-webkit-scrollbar {
+            width: 8px;
+        }
+
+        .custom-scroll::-webkit-scrollbar-track {
+            background: #FFF;
+            border-radius: 10px;
+        }
+
+        .custom-scroll::-webkit-scrollbar-thumb {
+            background-color: #FFB6C1;
+            border-radius: 10px;
+        }
+
+        /* Progress Dots */
+        .progress-dot {
+            transition: all 0.3s ease;
+        }
+
+        .progress-dot.active {
+            background-color: #FF9EAE !important;
+            transform: scale(1.4);
+        }
+
+        /* Memory Game Styles */
+        .game-card {
+            width: 80px;
+            height: 100px;
+            perspective: 1000px;
+            cursor: pointer;
+        }
+
+        .game-card-inner {
+            position: relative;
+            width: 100%;
+            height: 100%;
+            transition: transform 0.6s cubic-bezier(0.4, 0, 0.2, 1);
+            transform-style: preserve-3d;
+        }
+
+        .game-card.flipped .game-card-inner {
+            transform: rotateY(180deg);
+        }
+
+        .game-card-front,
+        .game-card-back {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            backface-visibility: hidden;
+            border-radius: 15px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 2rem;
+            box-shadow: 0 4px 10px rgba(255, 182, 193, 0.2);
+        }
+
+        .game-card-front {
+            background: white;
+            border: 3px solid #FFD1DC;
+        }
+
+        .game-card-back {
+            background: #FFE4E1;
+            transform: rotateY(180deg);
+            border: 3px solid white;
+        }
+
+        .game-card.matched {
+            animation: matchScale 0.5s ease;
+            opacity: 0.6;
+            cursor: default;
+        }
+
+        @keyframes matchScale {
+
+            0%,
+            100% {
+                transform: scale(1);
+            }
+
+            50% {
+                transform: scale(1.1);
+            }
+        }
+
+        /* Song List Item */
+        .song-item {
+            transition: all 0.3s ease;
+        }
+
+        .song-item:hover {
+            background: #FFEBF0;
+            padding-left: 1rem;
+        }
+
+        .song-item.selected {
+            background: #FFB6C1;
+            color: white;
+        }
+
+        .animate-final {
+            animation: finalEntrance 1s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+        }
+
+        /* Snake Game Specific Styles */
+        .snake-gw { display: flex; flex-direction: column; align-items: center; padding: 1rem 0; user-select: none; }
+        .snake-top-bar { display: flex; gap: 8px; width: 100%; max-width: 400px; margin-bottom: 12px; }
+        .snake-scard { flex: 1; background: white; border-radius: 15px; border: 2px solid #FFD1DC; padding: 6px; text-align: center; }
+        .snake-slbl { font-size: 9px; color: #8B7355; text-transform: uppercase; font-family: 'Fredoka'; }
+        .snake-sval { font-size: 18px; font-weight: 700; color: #FF9EAE; font-family: 'Fredoka'; }
+        .snake-sval.pop { animation: pop .2s ease; }
+        @keyframes pop { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.3); } }
+        .snake-cbox { position: relative; border-radius: 20px; overflow: hidden; border: 4px solid white; box-shadow: 0 10px 30px rgba(255, 182, 193, 0.2); background: #0b0d14; }
+        #gc { display: block; max-width: 100%; height: auto; cursor: none; }
+        .snake-ov { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; background: rgba(10,12,18,.85); z-index: 10; }
+        .snake-ov-title { font-size: 24px; font-weight: 700; color: #fff; font-family: 'Fredoka'; }
+        .snake-ov-sub { font-size: 13px; color: rgba(255,255,255,.7); font-family: 'Nunito'; }
+        .snake-ov-sub2 { font-size: 15px; color: #FFD1DC; margin-top: -4px; font-family: 'Nunito'; }
+        .snake-obtn { background: #FFB6C1; color: white; border: none; border-radius: 25px; padding: 8px 24px; font-size: 14px; font-weight: 600; cursor: pointer; font-family: 'Fredoka'; transition: all 0.2s; }
+        .snake-obtn:hover { background: #FF9EAE; transform: scale(1.05); }
+        .snake-hint-row { display: flex; gap: 6px; margin-top: 10px; flex-wrap: wrap; justify-content: center; }
+        .snake-hchip { font-size: 10px; color: #8B7355; background: white; padding: 2px 8px; border-radius: 12px; border: 1px solid #FFD1DC; font-family: 'Nunito'; }
+        .snake-dpad { display: flex; flex-direction: column; align-items: center; gap: 4px; margin-top: 12px; }
+        .snake-db { width: 42px; height: 42px; background: white; border: 2px solid #FFD1DC; border-radius: 12px; font-size: 16px; cursor: pointer; color: #FF9EAE; display: flex; align-items: center; justify-content: center; transition: all 0.1s; }
+        .snake-db:active { background: #FFF0F3; transform: scale(0.9); }
+    </style>
+</head>
+
+<body class="font-nunito antialiased min-h-screen w-full flex items-center justify-center p-4 md:p-8">
+
+    <!-- Flowers Background Particles Container -->
+    <div id="particles" class="fixed inset-0 pointer-events-none z-0"></div>
+
+    <!-- Main Container -->
+    <div class="relative w-full max-w-2xl h-[85vh] md:h-[800px] z-10 flex flex-col">
+
+        <!-- App Window -->
+        <div
+            class="glass-panel w-full h-full bg-pinkCard rounded-[40px] flex flex-col relative overflow-hidden shadow-cute">
+
+            <!-- Header Progress Bar (Hidden on Welcome & End) -->
+            <div id="progress-container"
+                class="absolute top-6 left-0 w-full flex justify-center gap-2 z-20 opacity-0 transition-opacity duration-500">
+                <!-- Dots injected via JS -->
+            </div>
+
+            <!-- Content Area -->
+            <div class="relative flex-grow flex items-center justify-center w-full h-full">
+
+                <!-- [STEP 0] Welcome Screen -->
+                <div id="step-0" class="step-panel active">
+                    <img src="1.jpg" alt="Welcoming cat" class="cat-img floating-element mb-6"
+                        onerror="this.src='data:image/svg+xml;utf8,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><circle cx=%2250%22 cy=%2250%22 r=%2240%22 fill=%22%23FFB6C1%22/></svg>'">
+                    <h1 class="font-fredoka text-4xl md:text-5xl text-center text-textDark mb-4">
+                        Welcome to <span class="text-[#FF9EAE]">Meow Talk</span>
+                    </h1>
+                    <p
+                        class="text-center font-nunito font-semibold text-lg md:text-xl text-textSoft leading-relaxed max-w-md mb-8">
+                        Hi there! I'm so incredibly happy you found your way here. Take a deep, deep breath... You are
+                        safe here. I will be your little listener today. 🐾<br><br>Shall we begin?
+                    </p>
+                    <button onclick="nextStep()"
+                        class="btn-cute bg-btnPink font-fredoka text-xl text-white py-3 px-10 rounded-full shadow-btn hover:bg-btnPinkHover">
+                        Yes, let's start! ✨
+                    </button>
+                </div>
+
+                <!-- [STEP 1] Name -->
+                <div id="step-1" class="step-panel">
+                    <img src="2.jpg" alt="Curious cat" class="cat-img floating-element mb-6"
+                        onerror="fallbackImage(this)">
+                    <h2 class="font-fredoka text-3xl text-center mb-6">First things first... <br>What is your beautiful
+                        name?</h2>
+                    <input type="text" id="input-name" placeholder="Type your name here..."
+                        class="w-full max-w-sm text-center font-fredoka text-2xl py-4 px-6 rounded-2xl mb-8 placeholder-[#D2B48C]">
+                    <button onclick="validateAndNext('input-name')"
+                        class="btn-cute bg-white border-2 border-btnPink font-fredoka text-lg text-btnPinkHover py-2 px-8 rounded-full shadow-[0_4px_0_0_rgba(255,182,193,1)] hover:bg-[#FFFACD]">
+                        Continue ➜
+                    </button>
+                </div>
+
+                <!-- [STEP 2] Hobby -->
+                <div id="step-2" class="step-panel">
+                    <img src="3.jpg" alt="Playful cat" class="cat-img mb-4" onerror="fallbackImage(this)">
+                    <h2 class="font-fredoka text-3xl text-center mb-2 typing-text">Hi sweety, <span
+                            class="user-name text-[#FF9EAE]"></span> 💖</h2>
+                    <p class="font-nunito text-lg text-center text-textSoft mb-5">Which of these makes your heart happy?
+                    </p>
+
+                    <div class="grid grid-cols-3 gap-3 w-full max-w-md mb-8">
+                        <div class="select-card" onclick="selectItem(this, 'hobby', 'Reading 📚')">
+                            <span class="text-3xl">📚</span>
+                            <span class="font-fredoka text-sm">Reading</span>
+                        </div>
+                        <div class="select-card" onclick="selectItem(this, 'hobby', 'Gaming 🎮')">
+                            <span class="text-3xl">🎮</span>
+                            <span class="font-fredoka text-sm">Gaming</span>
+                        </div>
+                        <div class="select-card" onclick="selectItem(this, 'hobby', 'Sleeping 😴')">
+                            <span class="text-3xl">😴</span>
+                            <span class="font-fredoka text-sm">Sleeping</span>
+                        </div>
+                        <div class="select-card" onclick="selectItem(this, 'hobby', 'Movies 🍿')">
+                            <span class="text-3xl">🍿</span>
+                            <span class="font-fredoka text-sm">Movies</span>
+                        </div>
+                        <div class="select-card" onclick="selectItem(this, 'hobby', 'Music 🎧')">
+                            <span class="text-3xl">🎧</span>
+                            <span class="font-fredoka text-sm">Music</span>
+                        </div>
+                        <div class="select-card" onclick="selectItem(this, 'hobby', 'Drawing 🎨')">
+                            <span class="text-3xl">🎨</span>
+                            <span class="font-fredoka text-sm">Drawing</span>
+                        </div>
+                        <div class="select-card" onclick="selectItem(this, 'hobby', 'Cooking 🍳')">
+                            <span class="text-3xl">🍳</span>
+                            <span class="font-fredoka text-sm">Cooking</span>
+                        </div>
+                        <div class="select-card" onclick="selectItem(this, 'hobby', 'Traveling ✈️')">
+                            <span class="text-3xl">✈️</span>
+                            <span class="font-fredoka text-sm">Traveling</span>
+                        </div>
+                        <div class="select-card" onclick="selectItem(this, 'hobby', 'K-pop 💫')">
+                            <span class="text-3xl">💫</span>
+                            <span class="font-fredoka text-sm">K-pop/Anime</span>
+                        </div>
+                    </div>
+                    <input type="hidden" id="input-hobby">
+
+                    <div class="flex gap-4">
+                        <button onclick="prevStep()"
+                            class="bg-gray-100 font-fredoka text-gray-500 py-2 px-6 rounded-full hover:bg-gray-200 transition">Back</button>
+                        <button onclick="validateAndNext('input-hobby')"
+                            class="btn-cute bg-btnPink font-fredoka text-lg text-white py-2 px-8 rounded-full shadow-btn hover:bg-btnPinkHover">Meow
+                            ➜</button>
+                    </div>
+                </div>
+                <!-- [STEP 3] Color -->
+                <div id="step-3" class="step-panel">
+                    <img src="4.jpg" alt="Colorful cat" class="cat-img mb-4" onerror="fallbackImage(this)">
+                    <h2 class="font-fredoka text-3xl text-center mb-3">Ooh, that sounds fun! 🎨</h2>
+                    <p class="font-nunito text-lg text-center text-textSoft mb-5">Pick a color that describes your heart
+                        today...</p>
+
+                    <div class="flex flex-wrap justify-center gap-4 max-w-sm mb-8">
+                        <div class="color-chip bg-[#FFB6C1]" title="Soft Pink"
+                            onclick="selectColor(this, 'Soft Pink 🌸')"></div>
+                        <div class="color-chip bg-[#87CEEB]" title="Sky Blue"
+                            onclick="selectColor(this, 'Sky Blue ☁️')"></div>
+                        <div class="color-chip bg-[#9DC183]" title="Matcha Green"
+                            onclick="selectColor(this, 'Matcha Green 🍵')"></div>
+                        <div class="color-chip bg-[#E6E6FA]" title="Lilac" onclick="selectColor(this, 'Lilac 💜')">
+                        </div>
+                        <div class="color-chip bg-[#FFDAB9]" title="Peach" onclick="selectColor(this, 'Peach 🍑')">
+                        </div>
+                        <div class="color-chip bg-[#FFFDD0]" title="Cream" onclick="selectColor(this, 'Cream 🤍')">
+                        </div>
+                        <div class="color-chip bg-[#98FF98]" title="Mint" onclick="selectColor(this, 'Mint 🌿')"></div>
+                        <div class="color-chip bg-[#FFAC33]" title="Sunset Orange"
+                            onclick="selectColor(this, 'Sunset Orange 🌅')"></div>
+                    </div>
+                    <input type="hidden" id="input-color">
+
+                    <div class="flex gap-4">
+                        <button onclick="prevStep()"
+                            class="bg-gray-100 font-fredoka text-gray-500 py-2 px-6 rounded-full hover:bg-gray-200 transition">Back</button>
+                        <button onclick="validateAndNext('input-color')"
+                            class="btn-cute bg-btnPink font-fredoka text-lg text-white py-2 px-8 rounded-full shadow-btn hover:bg-btnPinkHover">Pawsome
+                            ➜</button>
+                    </div>
+                </div>
+
+                <!-- [STEP 4] Food -->
+                <div id="step-4" class="step-panel">
+                    <img src="5.jpg" alt="Hungry cat" class="cat-img mb-4" onerror="fallbackImage(this)">
+                    <h2 class="font-fredoka text-3xl text-center mb-2">Yummy! 🤤</h2>
+                    <p class="font-nunito text-lg text-center text-textSoft mb-4">If you could eat anything right now,
+                        what would it be?</p>
+
+                    <div id="food-reaction"
+                        class="h-8 text-btnPink font-fredoka text-center mb-2 opacity-0 transition-opacity">Reaction
+                        text</div>
+
+                    <div
+                        class="grid grid-cols-3 gap-3 w-full max-w-md mb-6 overflow-y-auto max-h-[300px] custom-scroll p-2">
+                        <div class="select-card" onclick="selectFood(this, 'Pizza 🍕', 'Pizza party bestie! 🍕🎉')">
+                            <span class="text-3xl">🍕</span>
+                            <span class="font-fredoka text-sm">Pizza</span>
+                        </div>
+                        <div class="select-card" onclick="selectFood(this, 'Ice Cream 🍦', 'sweet banget sih 🍦💖')">
+                            <span class="text-3xl">🍦</span>
+                            <span class="font-fredoka text-sm">Ice Cream</span>
+                        </div>
+                        <div class="select-card" onclick="selectFood(this, 'Sushi 🍣', 'fancy choice choice! 🍣✨')">
+                            <span class="text-3xl">🍣</span>
+                            <span class="font-fredoka text-sm">Sushi</span>
+                        </div>
+                        <div class="select-card" onclick="selectFood(this, 'Spicy Noodles 🍜', 'pedes lover nih 🔥😆')">
+                            <span class="text-3xl">🍜</span>
+                            <span class="font-fredoka text-sm">Spicy Noodles</span>
+                        </div>
+                        <div class="select-card" onclick="selectFood(this, 'Chocolate 🍫', 'sweet as you! 🍫🍫')">
+                            <span class="text-3xl">🍫</span>
+                            <span class="font-fredoka text-sm">Chocolate</span>
+                        </div>
+                        <div class="select-card" onclick="selectFood(this, 'Cake 🎂', 'is it a birthday? 🎂🍰')">
+                            <span class="text-3xl">🎂</span>
+                            <span class="font-fredoka text-sm">Cake</span>
+                        </div>
+                        <div class="select-card"
+                            onclick="selectFood(this, 'Fried Chicken 🍗', 'crispy and juicy! 🍗🔥')">
+                            <span class="text-3xl">🍗</span>
+                            <span class="font-fredoka text-sm">Fried Chicken</span>
+                        </div>
+                        <div class="select-card" onclick="selectFood(this, 'Boba 🧋', 'slurp slurp boba! 🧋✨')">
+                            <span class="text-3xl">🧋</span>
+                            <span class="font-fredoka text-sm">Boba</span>
+                        </div>
+                        <div class="select-card"
+                            onclick="selectFood(this, 'Mie Gacoan 🔥', 'wah pedes lover parah nih 🔥🔥')">
+                            <span class="text-3xl">🌶️</span>
+                            <span class="font-fredoka text-sm">Mie Gacoan</span>
+                        </div>
+                        <div class="select-card"
+                            onclick="selectFood(this, 'Pentol 🍡', 'nyemil pentol emang terbaik! 🍡✨')">
+                            <span class="text-3xl">🍡</span>
+                            <span class="font-fredoka text-sm">Pentol</span>
+                        </div>
+                        <div class="select-card" onclick="selectFood(this, 'Cimol 🧆', 'cimol anget mantap! 🧆💖')">
+                            <span class="text-3xl">🧆</span>
+                            <span class="font-fredoka text-sm">Cimol</span>
+                        </div>
+                        <div class="select-card" onclick="selectFood(this, 'Sate 🍢', 'sate lover!! 🍢🔥')">
+                            <span class="text-3xl">🍢</span>
+                            <span class="font-fredoka text-sm">Sate</span>
+                        </div>
+                        <div class="select-card"
+                            onclick="selectFood(this, 'Bubur Ayam 🍲', 'tim diaduk apa gak nih? 🍲😆')">
+                            <span class="text-3xl">🍲</span>
+                            <span class="font-fredoka text-sm">Bubur Ayam</span>
+                        </div>
+                    </div>
+
+                    <div class="w-full max-w-sm mb-6">
+                        <p class="font-nunito text-sm text-center text-textSoft mb-2">Other favorite food:</p>
+                        <input type="text" id="input-food-alt" oninput="handleCustomFood(this)"
+                            placeholder="Type anything else..."
+                            class="w-full text-center font-fredoka text-lg py-2 px-6 rounded-2xl placeholder-[#D2B48C]">
+                    </div>
+
+                    <input type="hidden" id="input-food">
+
+                    <div class="flex gap-4">
+                        <button onclick="prevStep()"
+                            class="bg-gray-100 font-fredoka text-gray-500 py-2 px-6 rounded-full hover:bg-gray-200 transition">Back</button>
+                        <button onclick="validateAndNext('input-food')"
+                            class="btn-cute bg-btnPink font-fredoka text-lg text-white py-2 px-8 rounded-full shadow-btn hover:bg-btnPinkHover">Delicious
+                            ➜</button>
+                    </div>
+                </div>
+
+                <!-- [STEP 5] Music -->
+                <div id="step-5" class="step-panel">
+                    <img src="6.jpg" alt="Listening cat" class="cat-img mb-4" onerror="fallbackImage(this)">
+                    <h2 class="font-fredoka text-3xl text-center mb-3">Music to my ears 🎵</h2>
+                    <p class="font-nunito text-lg text-center text-textSoft mb-4">Search or choose your favorite artist!
+                    </p>
+
+                    <div class="w-full max-w-sm mb-4">
+                        <input type="text" id="song-search" oninput="filterSongs(this.value)"
+                            placeholder="🔍 Search artists (Taylor Swift, Queen, etc.)"
+                            class="w-full text-center font-fredoka text-lg py-3 px-6 rounded-2xl placeholder-[#D2B48C] border-none shadow-sm">
+                    </div>
+
+                    <div
+                        class="w-full max-w-sm bg-white/50 rounded-3xl p-4 mb-4 shadow-soft custom-scroll overflow-y-auto max-h-[220px]">
+                        <div id="song-list" class="flex flex-col gap-2">
+                            <!-- Injected by JS -->
+                        </div>
+                    </div>
+
+                    <div class="w-full max-w-sm mb-6">
+                        <p class="font-nunito text-sm text-center text-textSoft mb-2">Your favorite song:</p>
+                        <input type="text" id="input-music" placeholder="Type name of your song..."
+                            class="w-full text-center font-fredoka text-lg py-2 px-6 rounded-2xl placeholder-[#D2B48C]">
+                    </div>
+
+                    <div class="flex gap-4">
+                        <button onclick="prevStep()"
+                            class="bg-gray-100 font-fredoka text-gray-500 py-2 px-6 rounded-full hover:bg-gray-200 transition">Back</button>
+                        <button onclick="validateAndNext('input-music')"
+                            class="btn-cute bg-btnPink font-fredoka text-lg text-white py-2 px-8 rounded-full shadow-btn hover:bg-btnPinkHover">Next
+                            ➜</button>
+                    </div>
+                </div>
+
+                <!-- [STEP 6] Pick a Cat -->
+                <div id="step-6" class="step-panel">
+                    <h2 class="font-fredoka text-3xl text-center mb-3">One more thing! ✨</h2>
+                    <p class="font-nunito text-lg text-center text-textSoft mb-6">Pick a companion for your journey...
+                        🐾</p>
+
+                    <div
+                        class="grid grid-cols-3 gap-4 mb-8 overflow-y-auto max-h-[350px] custom-scroll p-4 w-full max-w-lg justify-items-center">
+                        <div class="cursor-pointer hover:scale-110 transition-transform flex flex-col items-center"
+                            onclick="finishWithCat('Sleepy')">
+                            <div
+                                class="w-20 h-20 bg-white rounded-full flex items-center justify-center shadow-cute border-4 border-orange-100">
+                                <span class="text-4xl">😴</span>
+                            </div>
+                            <span class="font-fredoka text-xs mt-1">Sleepy Cat</span>
+                        </div>
+                        <div class="cursor-pointer hover:scale-110 transition-transform flex flex-col items-center"
+                            onclick="finishWithCat('Clingy')">
+                            <div
+                                class="w-20 h-20 bg-white rounded-full flex items-center justify-center shadow-cute border-4 border-white">
+                                <span class="text-4xl">🥺</span>
+                            </div>
+                            <span class="font-fredoka text-xs mt-1">Clingy Cat</span>
+                        </div>
+                        <div class="cursor-pointer hover:scale-110 transition-transform flex flex-col items-center"
+                            onclick="finishWithCat('Chaotic')">
+                            <div
+                                class="w-20 h-20 bg-white rounded-full flex items-center justify-center shadow-cute border-4 border-pink-100">
+                                <span class="text-4xl">😼</span>
+                            </div>
+                            <span class="font-fredoka text-xs mt-1">Chaotic Cat</span>
+                        </div>
+                        <div class="cursor-pointer hover:scale-110 transition-transform flex flex-col items-center"
+                            onclick="finishWithCat('Elegant')">
+                            <div
+                                class="w-20 h-20 bg-white rounded-full flex items-center justify-center shadow-cute border-4 border-gray-200">
+                                <span class="text-4xl">✨</span>
+                            </div>
+                            <span class="font-fredoka text-xs mt-1">Elegant Cat</span>
+                        </div>
+                        <div class="cursor-pointer hover:scale-110 transition-transform flex flex-col items-center"
+                            onclick="finishWithCat('Baby')">
+                            <div
+                                class="w-20 h-20 bg-white rounded-full flex items-center justify-center shadow-cute border-4 border-blue-50">
+                                <span class="text-4xl">🍼</span>
+                            </div>
+                            <span class="font-fredoka text-xs mt-1">Baby Cat</span>
+                        </div>
+                        <div class="cursor-pointer hover:scale-110 transition-transform flex flex-col items-center"
+                            onclick="finishWithCat('Playful')">
+                            <div
+                                class="w-20 h-20 bg-white rounded-full flex items-center justify-center shadow-cute border-4 border-pink-200">
+                                <span class="text-4xl">🎀</span>
+                            </div>
+                            <span class="font-fredoka text-xs mt-1">Playful Cat</span>
+                        </div>
+                        <div class="cursor-pointer hover:scale-110 transition-transform flex flex-col items-center"
+                            onclick="finishWithCat('Grumpy')">
+                            <div
+                                class="w-20 h-20 bg-white rounded-full flex items-center justify-center shadow-cute border-4 border-gray-400">
+                                <span class="text-4xl">😾</span>
+                            </div>
+                            <span class="font-fredoka text-xs mt-1">Grumpy Cat</span>
+                        </div>
+                        <div class="cursor-pointer hover:scale-110 transition-transform flex flex-col items-center"
+                            onclick="finishWithCat('Soft')">
+                            <div
+                                class="w-20 h-20 bg-white rounded-full flex items-center justify-center shadow-cute border-4 border-pink-50">
+                                <span class="text-4xl">💗</span>
+                            </div>
+                            <span class="font-fredoka text-xs mt-1">Comfort Cat</span>
+                        </div>
+                        <div class="cursor-pointer hover:scale-110 transition-transform flex flex-col items-center"
+                            onclick="finishWithCat('Foodie')">
+                            <div
+                                class="w-20 h-20 bg-white rounded-full flex items-center justify-center shadow-cute border-4 border-yellow-100">
+                                <span class="text-4xl">🍟</span>
+                            </div>
+                            <span class="font-fredoka text-xs mt-1">Foodie Cat</span>
+                        </div>
+                        <div class="cursor-pointer hover:scale-110 transition-transform flex flex-col items-center"
+                            onclick="finishWithCat('Brave')">
+                            <div
+                                class="w-20 h-20 bg-white rounded-full flex items-center justify-center shadow-cute border-4 border-orange-200">
+                                <span class="text-4xl">🦁</span>
+                            </div>
+                            <span class="font-fredoka text-xs mt-1">Brave Cat</span>
+                        </div>
+                        <div class="cursor-pointer hover:scale-110 transition-transform flex flex-col items-center"
+                            onclick="finishWithCat('Lucky')">
+                            <div
+                                class="w-20 h-20 bg-white rounded-full flex items-center justify-center shadow-cute border-4 border-red-100">
+                                <span class="text-4xl">🏮</span>
+                            </div>
+                            <span class="font-fredoka text-xs mt-1">Lucky Cat</span>
+                        </div>
+                        <div class="cursor-pointer hover:scale-110 transition-transform flex flex-col items-center"
+                            onclick="finishWithCat('Smart')">
+                            <div
+                                class="w-20 h-20 bg-white rounded-full flex items-center justify-center shadow-cute border-4 border-blue-200">
+                                <span class="text-4xl">🎓</span>
+                            </div>
+                            <span class="font-fredoka text-xs mt-1">Smart Cat</span>
+                        </div>
+                    </div>
+
+                    <button onclick="prevStep()" class="text-gray-400 font-fredoka hover:text-gray-600 transition">Oops,
+                        go back</button>
+                </div>
+
+                <div id="step-7" class="step-panel" style="justify-content: flex-start; padding-top: 1.5rem;">
+                    <h2 class="font-fredoka text-3xl text-center mb-1">Mood Booster Game! 🎮</h2>
+                    <p class="font-nunito text-lg text-center text-textSoft mb-4">Eat enough treats to feel better! Reached 50 points to proceed. ✨</p>
+
+                    <div class="snake-gw">
+                        <div class="snake-top-bar">
+                            <div class="snake-scard"><div class="snake-slbl">Score</div><div class="snake-sval" id="sv">0</div></div>
+                            <div class="snake-scard"><div class="snake-slbl">Best</div><div class="snake-sval" id="bv">0</div></div>
+                            <div class="snake-scard"><div class="snake-slbl">Level</div><div class="snake-sval" id="lv">1</div></div>
+                        </div>
+
+                        <div class="snake-cbox" id="cbox">
+                            <canvas id="gc" width="360" height="360"></canvas>
+
+                            <div class="snake-ov" id="startOv">
+                                <div style="font-size:40px;">🐍</div>
+                                <div class="snake-ov-title">Meow Snake</div>
+                                <div class="snake-ov-sub">Eat, grow, and reach 50 points!</div>
+                                <button class="snake-obtn" onclick="startGame()">▶ Start Moving</button>
+                            </div>
+
+                            <div class="snake-ov hidden" id="pauseOv">
+                                <div class="snake-ov-title">Paused</div>
+                                <button class="snake-obtn" onclick="resumeGame()">▶ Resume</button>
+                            </div>
+
+                            <div class="snake-ov hidden" id="goOv">
+                                <div style="font-size:30px;">😿</div>
+                                <div class="snake-ov-title">Try Again!</div>
+                                <div class="snake-ov-sub2" id="fs"></div>
+                                <button class="snake-obtn" onclick="startGame()">↺ Restart</button>
+                            </div>
+                        </div>
+
+                        <div class="snake-hint-row">
+                            <span class="snake-hchip">Arrows / WASD</span>
+                            <span class="snake-hchip">Swipe on Mobile</span>
+                            <span class="snake-hchip">P = Pause</span>
+                        </div>
+
+                        <div class="snake-dpad md:hidden">
+                            <div class="flex gap-1 mb-1 justify-center"><button class="snake-db" onclick="setSnakeDir(0,-1)">▲</button></div>
+                            <div class="flex gap-1">
+                                <button class="snake-db" onclick="setSnakeDir(-1,0)">◀</button>
+                                <button class="snake-db" onclick="setSnakeDir(0,1)">▼</button>
+                                <button class="snake-db" onclick="setSnakeDir(1,0)">▶</button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div id="game-message" class="hidden font-fredoka text-xl text-btnPink my-4 animate-bounce">
+                        Goal Reached! 🥳 You can proceed now!
+                    </div>
+
+                    <div class="flex gap-4 mt-auto">
+                        <button onclick="prevStep()"
+                            class="bg-gray-100 font-fredoka text-gray-500 py-2 px-6 rounded-full hover:bg-gray-200 transition">Back</button>
+                        <button id="game-next-btn" onclick="nextStep()" disabled
+                            class="btn-cute bg-btnPink font-fredoka text-lg text-white py-2 px-8 rounded-full shadow-btn hover:bg-btnPinkHover opacity-50 cursor-not-allowed">Finish Game ➜</button>
+                    </div>
+                </div>
+
+                <!-- [STEP 8] Mood -->
+                <div id="step-8" class="step-panel">
+                    <img src="7.jpg" alt="Mood cat" class="cat-img floating-element mb-2" onerror="fallbackImage(this)">
+                    <h2 class="font-fredoka text-3xl text-center mb-2">How are you feeling inside?</h2>
+                    <p class="font-nunito text-lg text-center text-textSoft mb-6">Rate your mood today, from "not great"
+                        to "purr-fect!"</p>
+
+                    <div class="w-full max-w-md mb-8 px-4">
+                        <div class="flex justify-between w-full mb-3 text-3xl">
+                            <span>🌧️</span>
+                            <span id="mood-emoji" class="text-5xl transition-transform transform duration-300">😐</span>
+                            <span>☀️</span>
+                        </div>
+                        <input type="range" id="input-mood" min="1" max="10" value="5" oninput="updateMoodEmoji()"
+                            class="w-full">
+                    </div>
+
+                    <div class="flex gap-4">
+                        <button onclick="prevStep()"
+                            class="bg-gray-100 font-fredoka text-gray-500 py-2 px-6 rounded-full hover:bg-gray-200 transition">Back</button>
+                        <button onclick="nextStep()"
+                            class="btn-cute bg-btnPink font-fredoka text-lg text-white py-2 px-8 rounded-full shadow-btn hover:bg-btnPinkHover">Continue
+                            ➜</button>
+                    </div>
+                </div>
+
+                <!-- [STEP 9] Day Feeling -->
+                <div id="step-9" class="step-panel">
+                    <img src="8.jpg" alt="Thinking cat" class="cat-img floating-element-delayed mb-4"
+                        onerror="fallbackImage(this)">
+                    <h2 class="font-fredoka text-3xl text-center mb-6">How did your day feel today?</h2>
+
+                    <div class="flex flex-col gap-3 w-full max-w-sm mb-8">
+                        <button
+                            class="day-btn bg-white border-2 border-[#FFD1DC] font-fredoka text-xl py-3 rounded-2xl hover:bg-[#FFEBF0]"
+                            onclick="selectDay(this, 'good')">It was a good day! ✨</button>
+                        <button
+                            class="day-btn bg-white border-2 border-[#FFD1DC] font-fredoka text-xl py-3 rounded-2xl hover:bg-[#FFEBF0]"
+                            onclick="selectDay(this, 'okay')">Just an okay day 🌤️</button>
+                        <button
+                            class="day-btn bg-white border-2 border-[#FFD1DC] font-fredoka text-xl py-3 rounded-2xl hover:bg-[#FFEBF0]"
+                            onclick="selectDay(this, 'heavy')">A bit heavy & exhausting 🌧️</button>
+                    </div>
+                    <input type="hidden" id="input-day" value="">
+
+                    <div class="flex gap-4">
+                        <button onclick="prevStep()"
+                            class="bg-gray-100 font-fredoka text-gray-500 py-2 px-6 rounded-full hover:bg-gray-200 transition">Back</button>
+                        <button onclick="validateAndNext('input-day', true)"
+                            class="btn-cute bg-btnPink font-fredoka text-lg text-white py-2 px-8 rounded-full shadow-btn hover:bg-btnPinkHover opacity-50 cursor-not-allowed"
+                            id="btn-step7-next" disabled>Almost there ➜</button>
+                    </div>
+                </div>
+
+                <!-- [STEP 10] Vent Space -->
+                <div id="step-10" class="step-panel">
+                    <img src="9.jpg" alt="Comforting cat" class="cat-img mb-2" style="width:140px; height:140px;"
+                        onerror="fallbackImage(this)">
+                    <h2 class="font-fredoka text-2xl text-center mb-2">This is a safe space, <span
+                            class="user-name text-[#FF9EAE]"></span>.</h2>
+                    <p class="font-nunito text-base text-center text-textSoft mb-4 max-w-lg">If things feel heavy,
+                        please pour your heart out. Tell me what's on your mind... I'm listening with no judgment.</p>
+
+                    <textarea id="input-vent" rows="5"
+                        class="w-full max-w-lg text-lg font-nunito p-4 rounded-2xl mb-6 placeholder-[#D2B48C]"
+                        placeholder="I felt really overwhelmed today because..."></textarea>
+
+                    <div class="flex gap-4">
+                        <button onclick="prevStep()"
+                            class="bg-gray-100 font-fredoka text-gray-500 py-2 px-6 rounded-full hover:bg-gray-200 transition">Back</button>
+                        <button onclick="finishChat()"
+                            class="btn-cute bg-white border-2 border-[#FF9EAE] font-fredoka text-lg text-[#FF9EAE] py-2 px-8 rounded-full shadow-[0_4px_0_0_rgba(255,158,174,1)] hover:bg-[#FFFACD]">Wrap
+                            it up 💌</button>
+                    </div>
+                </div>
+
+                <!-- [STEP 11] Comfort & Closure -->
+                <div id="step-11" class="step-panel"
+                    style="justify-content: flex-start; padding-top: 2rem; overflow-y: auto;">
+                    <img src="10.jpg" alt="Loving hugging cat" class="cat-img mb-2" onerror="fallbackImage(this)">
+
+                    <h1 class="font-fredoka text-3xl md:text-3xl text-center text-[#FF9EAE] mb-3">
+                        Hi <span class="user-name"></span>! <span class="pulse-heart">💖</span>
+                    </h1>
+
+                    <div
+                        class="bg-white/60 p-6 rounded-3xl border border-white mb-6 max-w-lg text-center shadow-sm w-full">
+                        <p id="final-summary" class="font-nunito font-bold text-lg text-textDark mb-4 leading-relaxed">
+                            Loading your story...
+                        </p>
+
+                        <div id="mood-comfort-msg"
+                            class="font-handwriting text-2xl text-btnPink mb-6 leading-relaxed italic">
+                            ...
+                        </div>
+
+                        <div class="bg-pink-50 p-4 rounded-2xl border-2 border-dashed border-pink-200 mt-2">
+                            <p class="font-fredoka text-textSoft text-sm mb-1 uppercase tracking-wider">You got:</p>
+                            <h3 id="cat-type-display" class="font-fredoka text-2xl text-textDark mb-2">...</h3>
+                            <p id="cat-personality-msg" class="font-nunito italic text-lg text-textDark">
+                                Loading blessing...
+                            </p>
+                        </div>
+                    </div>
+
+                    <div
+                        class="bg-[#FFFACD]/80 p-5 rounded-[20px] mb-8 w-full max-w-md border-2 border-white text-center shadow-sm">
+                        <p class="font-fredoka text-lg text-textDark mb-3">Cute Gentle Reminders: 📝</p>
+                        <ul id="reminders-list"
+                            class="text-left font-nunito font-bold text-textSoft text-base space-y-2 inline-block">
+                            <!-- Reminders injected by JS -->
+                        </ul>
+                    </div>
+
+                    <div class="flex flex-col gap-4 w-full max-w-sm mb-10">
+                        <a id="wa-link" href="#" target="_blank"
+                            class="btn-cute bg-[#25D366] text-white font-fredoka text-lg py-3 px-8 rounded-full shadow-[0_4px_0_0_#128C7E] hover:bg-[#128C7E] flex items-center justify-center gap-3 decoration-none">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" fill="currentColor"
+                                class="bi bi-whatsapp" viewBox="0 0 16 16">
+                                <path
+                                    d="M13.601 2.326A7.854 7.854 0 0 0 7.994 0C3.627 0 .068 3.558.064 7.926c0 1.399.366 2.76 1.057 3.965L0 16l4.204-1.102a7.933 7.933 0 0 0 3.79.965h.004c4.368 0 7.926-3.558 7.93-7.93A7.898 7.898 0 0 0 13.6 2.326zM7.994 14.521a6.573 6.573 0 0 1-3.356-.92l-.24-.144-2.494.654.666-2.433-.156-.251a6.56 6.56 0 0 1-1.007-3.505c0-3.626 2.957-6.584 6.591-6.584a6.56 6.56 0 0 1 4.66 1.931 6.557 6.557 0 0 1 1.928 4.66c-.004 3.639-2.961 6.592-6.592 6.592zm3.615-4.934c-.197-.099-1.17-.578-1.353-.646-.182-.065-.315-.099-.445.099-.133.197-.513.646-.627.775-.114.133-.232.148-.43.05-.197-.1-.836-.308-1.592-.985-.59-.525-.985-1.175-1.103-1.372-.114-.198-.011-.304.088-.403.087-.088.197-.232.296-.346.1-.114.133-.198.198-.33.065-.134.034-.248-.015-.347-.05-.099-.445-1.076-.612-1.47-.16-.389-.323-.335-.445-.34-.114-.007-.247-.007-.38-.007a.729.729 0 0 0-.529.247c-.182.198-.691.677-.691 1.654 0 .977.71 1.916.81 2.049.098.133 1.394 2.132 3.383 2.992.47.205.84.326 1.129.418.475.152.904.129 1.246.08.38-.058 1.171-.48 1.338-.943.164-.464.164-.86.114-.943-.049-.084-.182-.133-.38-.232z" />
+                            </svg>
+                            Talk to Zella
+                        </a>
+                        <button onclick="restartApp()"
+                            class="btn-cute bg-white border-4 border-pink-200 text-pink-400 font-fredoka py-3 rounded-full hover:bg-pink-50 transition drop-shadow-sm">Restart
+                            🌷</button>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </div>
+
+    <script>
+        /* --- STATE MANAGEMENT --- */
+        let currentStep = 0;
+        const totalSteps = 12; // 0 to 11
+        const data = {
+            name: "",
+            hobby: "",
+            color: "",
+            food: "",
+            music: "",
+            mood: 5,
+            dayType: "",
+            vent: "",
+            chosenCat: ""
+        };
+
+        /* --- INITIALIZATION --- */
+        document.addEventListener('DOMContentLoaded', () => {
+            createParticleBackground();
+            createProgressDots();
+            renderSongList(); // Initial song list
+
+            // Add Enter key listener for inputs
+            const inputs = document.querySelectorAll('input[type="text"]');
+            inputs.forEach(input => {
+                input.addEventListener('keypress', function (e) {
+                    if (e.key === 'Enter') {
+                        const stepBtn = this.parentElement.querySelector('button:last-child');
+                        if (stepBtn) stepBtn.click();
+                    }
+                });
+            });
+        });
+
+        /* --- NAVIGATION LOGIC --- */
+        function nextStep() {
+            if (currentStep >= totalSteps - 1) return;
+
+            // Step specific setup
+            if (currentStep + 1 === 7) setupGame(); // Setup mini-game when entering
+
+            // Hide current
+            document.getElementById(`step-${currentStep}`).classList.remove('active');
+
+            // Update progress
+            currentStep++;
+            updateUI();
+
+            // Show next
+            setTimeout(() => {
+                document.getElementById(`step-${currentStep}`).classList.add('active');
+            }, 50); // slight delay forces reflow for CSS transition
+        }
+
+        function prevStep() {
+            if (currentStep <= 0) return;
+
+            document.getElementById(`step-${currentStep}`).classList.remove('active');
+            currentStep--;
+            updateUI();
+
+            setTimeout(() => {
+                document.getElementById(`step-${currentStep}`).classList.add('active');
+            }, 50);
+        }
+
+        function validateAndNext(inputId, isHidden = false) {
+            const el = document.getElementById(inputId);
+            const val = el.value.trim();
+
+            if (!val) {
+                // Shake effect for validation
+                const parent = el.parentElement;
+                parent.classList.add('animate-bounce');
+                setTimeout(() => parent.classList.remove('animate-bounce'), 500);
+                return;
+            }
+
+            // Save data
+            const key = inputId.split('-')[1];
+            if (key) data[key] = val;
+
+            nextStep();
+        }
+
+        function selectItem(el, type, value) {
+            // Deselect others in the same grid
+            el.parentElement.querySelectorAll('.select-card').forEach(card => card.classList.remove('selected'));
+            el.classList.add('selected');
+            document.getElementById(`input-${type}`).value = value;
+            data[type] = value;
+        }
+
+        function selectColor(el, value) {
+            el.parentElement.querySelectorAll('.color-chip').forEach(chip => chip.classList.remove('selected'));
+            el.classList.add('selected');
+            document.getElementById('input-color').value = value;
+            data.color = value;
+        }
+
+        function selectFood(el, value, reaction) {
+            selectItem(el, 'food', value);
+            // Clear custom input
+            document.getElementById('input-food-alt').value = '';
+
+            const reactionEl = document.getElementById('food-reaction');
+            reactionEl.textContent = reaction;
+            reactionEl.classList.remove('opacity-0');
+            setTimeout(() => {
+                reactionEl.classList.add('opacity-0');
+            }, 2500);
+        }
+
+        function handleCustomFood(el) {
+            const val = el.value.trim();
+            if (val) {
+                // Deselect grid options
+                el.closest('.step-panel').querySelectorAll('.select-card').forEach(card => card.classList.remove('selected'));
+                document.getElementById('input-food').value = val;
+                data.food = val;
+
+                const reactionEl = document.getElementById('food-reaction');
+                reactionEl.textContent = "wah unik banget pilihannya 😆✨";
+                reactionEl.classList.remove('opacity-0');
+            }
+        }
+
+        /* --- SONG LIST LOGIC --- */
+        const allArtists = [
+            "Taylor Swift 🧣", "SZA 🦋", "Queen 👑", "Daniel Caesar ☁️", "Lana Del Rey 🥀",
+            "Slank 🎸", "Oasis 🌵", "The Beatles 🍏", "Madonna 💄", "Sabrina Carpenter 💋",
+            "ABBA 💃", "The Changcuters 🏍️", "Sheila On 7 🌟", "Tulus 🐘", "Hindia 🌊",
+            "Ardhito Pramono ☕", "Niki 🍒", "Rich Brian 🌏", "Joji 🌫️", "Rex Orange County 🌻",
+            "Bruno Mars 🕺", "Coldplay 🌈", "Radiohead 📻", "Arctic Monkeys 🐵",
+            "Fifty Fifty 💘", "NewJeans 🐰", "Kali Uchis 🌙", "Jungkook ☁️", "Jisoo 🌸"
+        ];
+
+        function renderSongList(filter = "") {
+            const listEl = document.getElementById('song-list');
+            listEl.innerHTML = '';
+
+            const filtered = allArtists.filter(a => a.toLowerCase().includes(filter.toLowerCase()));
+
+            if (filtered.length === 0) {
+                listEl.innerHTML = '<p class="text-center font-nunito text-textSoft py-4">No artists found... type below! 🎹</p>';
+                return;
+            }
+
+            filtered.forEach(artist => {
+                const item = document.createElement('div');
+                item.className = 'song-item p-3 bg-white rounded-2xl cursor-pointer hover:bg-pink-50 transition border-2 border-transparent';
+                item.textContent = artist;
+                item.onclick = () => {
+                    document.querySelectorAll('.song-item').forEach(i => i.classList.remove('selected', 'border-pink-200'));
+                    item.classList.add('selected', 'border-pink-200');
+                    document.getElementById('input-music').value = artist;
+                    data.music = artist;
+                };
+                listEl.appendChild(item);
+            });
+        }
+
+        function filterSongs(val) {
+            renderSongList(val);
+        }
+
+        function selectMusic(value) {
+            document.getElementById('input-music').value = value;
+            data.music = value;
+        }
+
+        function finishWithCat(catType) {
+            data.chosenCat = catType;
+            nextStep();
+        }
+
+        function finishChat() {
+            // Save vent text
+            data.vent = document.getElementById('input-vent').value;
+
+            // Generate Personalized Message
+            generatePersonalizedEnding();
+
+            // Navigate to final step with animation
+            const finalStep = document.getElementById('step-11');
+            document.querySelectorAll('.step-panel').forEach(p => p.classList.remove('active'));
+            finalStep.classList.add('active', 'animate-final');
+
+            currentStep = 11;
+            updateUI();
+
+            // Happy bursts
+            generateHappinessBursts();
+        }
+
+        function restartApp() {
+            // Reset state
+            currentStep = 0;
+            Object.keys(data).forEach(key => {
+                if (key === 'mood') data[key] = 5;
+                else data[key] = "";
+            });
+
+            // Reset UI
+            document.querySelectorAll('.step-panel').forEach(p => p.classList.remove('active', 'animate-final'));
+            document.getElementById('step-0').classList.add('active');
+
+            // Clear inputs
+            document.querySelectorAll('input[type="text"], textarea').forEach(el => el.value = '');
+            document.querySelectorAll('.select-card, .color-chip, .day-btn').forEach(el => el.classList.remove('selected'));
+            document.getElementById('input-mood').value = 5;
+            updateMoodEmoji();
+
+            updateUI();
+
+            // Snake specific reset
+            if (typeof snakeLoop !== "undefined") clearInterval(snakeLoop);
+            snakeRunning = false;
+        }
+
+        function updateUI() {
+            const progContainer = document.getElementById('progress-container');
+            if (currentStep > 0 && currentStep < totalSteps - 1) {
+                progContainer.classList.remove('opacity-0');
+                progContainer.classList.add('opacity-100');
+            } else {
+                progContainer.classList.add('opacity-0');
+                progContainer.classList.remove('opacity-100');
+            }
+
+            document.querySelectorAll('.progress-dot').forEach((dot, index) => {
+                if (index === currentStep - 1) {
+                    dot.classList.add('active', 'w-4');
+                    dot.classList.remove('w-2', 'bg-white/50');
+                } else {
+                    dot.classList.remove('active', 'w-4');
+                    dot.classList.add('w-2', 'bg-white/50');
+                    if (index < currentStep - 1) {
+                        dot.classList.add('bg-[#FF9EAE]');
+                    }
+                }
+            });
+
+            if (data.name) {
+                document.querySelectorAll('.user-name').forEach(el => {
+                    el.textContent = data.name;
+                });
+            }
+        }
+
+        function createProgressDots() {
+            const container = document.getElementById('progress-container');
+            for (let i = 0; i < 10; i++) {
+                const dot = document.createElement('div');
+                dot.className = `progress-dot w-2 h-2 rounded-full bg-white/60`;
+                container.appendChild(dot);
+            }
+        }
+
+        function updateMoodEmoji() {
+            const slider = document.getElementById('input-mood');
+            const emojiEl = document.getElementById('mood-emoji');
+            const val = parseInt(slider.value);
+            data.mood = val;
+
+            let emoji = "😐";
+            if (val <= 2) emoji = "😭";
+            else if (val <= 4) emoji = "🥺";
+            else if (val <= 6) emoji = "😐";
+            else if (val <= 8) emoji = "😊";
+            else emoji = "🥰";
+
+            emojiEl.style.transform = 'scale(1.4)';
+            setTimeout(() => emojiEl.style.transform = 'scale(1)', 150);
+            emojiEl.textContent = emoji;
+        }
+
+        function selectDay(btn, type) {
+            document.querySelectorAll('.day-btn').forEach(b => b.classList.remove('selected'));
+            btn.classList.add('selected');
+            document.getElementById('input-day').value = type;
+            data.dayType = type;
+
+            const nextBtn = document.getElementById('btn-step7-next');
+            nextBtn.disabled = false;
+            nextBtn.classList.remove('opacity-50', 'cursor-not-allowed');
+        }
+
+        /* --- SNAKE GAME LOGIC --- */
+        const snakeCanvas = document.getElementById('gc'), snakeCtx = snakeCanvas.getContext('2d');
+        const COLS = 20, ROWS = 20, CELL = 18; // 360 / 20 = 18
+        let snake, snakeDir, nextSnakeDir, snakeFood, snakeScore, snakeBest = 0, snakeLevel, snakeSpd, snakeLoop, snakeRunning = false, snakePaused = false;
+        const TARGET_SCORE = 50;
+
+        const SC = { bg: '#0b0d14', grid: '#13162040', snake: '#FF9EAE', head: '#FFB6C1', border: '#ffffff30', food: '#FFFACD' };
+
+        function drawSnakeBg() {
+            snakeCtx.fillStyle = SC.bg;
+            snakeCtx.fillRect(0, 0, snakeCanvas.width, snakeCanvas.height);
+            snakeCtx.strokeStyle = SC.grid;
+            snakeCtx.lineWidth = 0.5;
+            for (let i = 0; i <= COLS; i++) {
+                snakeCtx.beginPath(); snakeCtx.moveTo(i * CELL, 0); snakeCtx.lineTo(i * CELL, snakeCanvas.height); snakeCtx.stroke();
+            }
+            for (let j = 0; j <= ROWS; j++) {
+                snakeCtx.beginPath(); snakeCtx.moveTo(0, j * CELL); snakeCtx.lineTo(snakeCanvas.width, j * CELL); snakeCtx.stroke();
+            }
+        }
+
+        function drawSnake() {
+            snake.forEach((s, i) => {
+                const isHead = i === 0;
+                snakeCtx.fillStyle = isHead ? SC.head : SC.snake;
+                const p = 1;
+                const r = isHead ? 5 : 3;
+                
+                // Rounded rect helper
+                const x = s.x * CELL + p, y = s.y * CELL + p, w = CELL - p * 2, h = CELL - p * 2;
+                snakeCtx.beginPath();
+                snakeCtx.moveTo(x + r, y);
+                snakeCtx.lineTo(x + w - r, y); snakeCtx.quadraticCurveTo(x + w, y, x + w, y + r);
+                snakeCtx.lineTo(x + w, y + h - r); snakeCtx.quadraticCurveTo(x + w, y + h, x + w - r, y + h);
+                snakeCtx.lineTo(x + r, y + h); snakeCtx.quadraticCurveTo(x, y + h, x, y + h - r);
+                snakeCtx.lineTo(x, y + r); snakeCtx.quadraticCurveTo(x, y, x + r, y);
+                snakeCtx.fill();
+            });
+        }
+
+        function drawSnakeFood() {
+            const fx = snakeFood.x * CELL + CELL / 2, fy = snakeFood.y * CELL + CELL / 2;
+            snakeCtx.fillStyle = SC.food;
+            snakeCtx.beginPath(); snakeCtx.arc(fx, fy, CELL / 2 - 3, 0, Math.PI * 2); snakeCtx.fill();
+            // Glow
+            snakeCtx.shadowBlur = 10; snakeCtx.shadowColor = SC.food;
+            snakeCtx.beginPath(); snakeCtx.arc(fx, fy, CELL / 2 - 5, 0, Math.PI * 2); snakeCtx.fill();
+            snakeCtx.shadowBlur = 0;
+        }
+
+        function placeSnakeFood() {
+            do {
+                snakeFood = { x: Math.floor(Math.random() * COLS), y: Math.floor(Math.random() * ROWS) };
+            } while (snake.some(s => s.x === snakeFood.x && s.y === snakeFood.y));
+        }
+
+        function startGame() {
+            snake = [{ x: 10, y: 10 }, { x: 9, y: 10 }, { x: 8, y: 10 }];
+            snakeDir = { x: 1, y: 0 }; nextSnakeDir = { x: 1, y: 0 };
+            snakeScore = 0; snakeLevel = 1; snakeSpd = 150; snakeRunning = true; snakePaused = false;
+            document.getElementById('sv').textContent = 0;
+            document.getElementById('lv').textContent = 1;
+            ['startOv', 'goOv', 'pauseOv'].forEach(id => document.getElementById(id).classList.add('hidden'));
+            placeSnakeFood();
+            clearInterval(snakeLoop);
+            snakeLoop = setInterval(snakeTick, snakeSpd);
+        }
+
+        function snakeTick() {
+            snakeDir = { ...nextSnakeDir };
+            const head = { x: snake[0].x + snakeDir.x, y: snake[0].y + snakeDir.y };
+            
+            if (head.x < 0 || head.x >= COLS || head.y < 0 || head.y >= ROWS || snake.some(s => s.x === head.x && s.y === head.y)) {
+                return gameSnakeOver();
+            }
+
+            snake.unshift(head);
+            if (head.x === snakeFood.x && head.y === snakeFood.y) {
+                snakeScore += 10;
+                placeSnakeFood();
+                // Win Condition
+                if (snakeScore >= TARGET_SCORE) {
+                    document.getElementById('game-message').classList.remove('hidden');
+                    const nextBtn = document.getElementById('game-next-btn');
+                    nextBtn.disabled = false;
+                    nextBtn.classList.remove('opacity-50', 'cursor-not-allowed');
+                }
+                // Level Up
+                if (snakeScore % 50 === 0) {
+                    snakeLevel++;
+                    document.getElementById('lv').textContent = snakeLevel;
+                    clearInterval(snakeLoop);
+                    snakeSpd = Math.max(70, 150 - (snakeLevel - 1) * 15);
+                    snakeLoop = setInterval(snakeTick, snakeSpd);
+                }
+            } else {
+                snake.pop();
+            }
+            document.getElementById('sv').textContent = snakeScore;
+            if (snakeScore > snakeBest) {
+                snakeBest = snakeScore;
+                document.getElementById('bv').textContent = snakeBest;
+            }
+            renderSnake();
+        }
+
+        function renderSnake() {
+            drawSnakeBg();
+            drawSnakeFood();
+            drawSnake();
+        }
+
+        function gameSnakeOver() {
+            clearInterval(snakeLoop); snakeRunning = false;
+            document.getElementById('fs').textContent = `Score: ${snakeScore}`;
+            document.getElementById('goOv').classList.remove('hidden');
+        }
+
+        function pauseGame() { if (!snakeRunning || snakePaused) return; snakePaused = true; clearInterval(snakeLoop); document.getElementById('pauseOv').classList.remove('hidden'); }
+        function resumeGame() { if (!snakePaused) return; snakePaused = false; document.getElementById('pauseOv').classList.add('hidden'); snakeLoop = setInterval(snakeTick, snakeSpd); }
+
+        function setSnakeDir(dx, dy) {
+            if (!snakeRunning || snakePaused) return;
+            if (dx === -snakeDir.x && dy === 0 || dy === -snakeDir.y && dx === 0) return;
+            nextSnakeDir = { x: dx, y: dy };
+        }
+
+        function setupGame() {
+            // Initial render
+            drawSnakeBg();
+            snakeCtx.fillStyle = "#ffffff30";
+            snakeCtx.font = "14px Fredoka";
+            snakeCtx.textAlign = "center";
+            snakeCtx.fillText("Ready?", snakeCanvas.width/2, snakeCanvas.height/2);
+            // Show start overlay
+            document.getElementById('startOv').classList.remove('hidden');
+            document.getElementById('goOv').classList.add('hidden');
+            document.getElementById('pauseOv').classList.add('hidden');
+            document.getElementById('game-message').classList.add('hidden');
+            const nextBtn = document.getElementById('game-next-btn');
+            nextBtn.disabled = true;
+            nextBtn.classList.add('opacity-50', 'cursor-not-allowed');
+        }
+
+        // Controls
+        document.addEventListener('keydown', e => {
+            if (currentStep !== 7) return;
+            const m = { 'ArrowUp': [0, -1], 'ArrowDown': [0, 1], 'ArrowLeft': [-1, 0], 'ArrowRight': [1, 0], 'w': [0, -1], 's': [0, 1], 'a': [-1, 0], 'd': [1, 0] };
+            if (m[e.key]) { e.preventDefault(); setSnakeDir(...m[e.key]); }
+            if (e.key.toLowerCase() === 'p') { snakePaused ? resumeGame() : pauseGame(); }
+        });
+
+        // Swipe for Mobile
+        (function() {
+            let ts = null;
+            const el = document.getElementById('cbox');
+            el.addEventListener('touchstart', e => { ts = { x: e.touches[0].clientX, y: e.touches[0].clientY }; }, { passive: true });
+            el.addEventListener('touchend', e => {
+                if (!ts) return;
+                const dx = e.changedTouches[0].clientX - ts.x, dy = e.changedTouches[0].clientY - ts.y;
+                const ad = Math.abs(dx), bd = Math.abs(dy);
+                if (ad > bd && ad > 20) setSnakeDir(dx > 0 ? 1 : -1, 0);
+                else if (bd > ad && bd > 20) setSnakeDir(0, dy > 0 ? 1 : -1);
+                ts = null;
+            }, { passive: true });
+        })();
+
+        const catPersonalityMap = {
+            Sleepy: "You’ve done more than enough for today, and it’s finally time to let your mind rest. The stars are out to watch over you, so please give yourself permission to drift away. Tomorrow will wait for you; just be here now.",
+            Clingy: "I’ll always be right here whenever you need a little extra warmth or a listening ear. You never have to face the cold world alone because I'm keeping a spot warm just for you. You are loved, always. 🥺💗",
+            Chaotic: "Life is often messy and unpredictable, but that’s actually where all the magic happens! Don’t worry about keeping everything perfect—it's okay to just exist in the middle of it all. Your unique energy is exactly what the world needs. 😼✨",
+            Elegant: "There is a quiet grace in the way you navigate your world, even when things get difficult. Don't let the noise around you dim your inner light—you are far more precious than you realize. Stay true to your beautiful self. ✨",
+            Baby: "It’s okay to take tiny, soft steps forward; growth doesn't always have to be fast or loud. Every little bit of progress is a huge victory that deserves to be celebrated. I'm rooting for you every step of the way! 🍼💖",
+            Playful: "I hope you find a small reason to smile or laugh today, because you truly deserve to feel light. Life doesn't always have to be so serious and heavy. Take a moment to enjoy something silly—it's okay to just be happy. 🎀",
+            Grumpy: "It's okay to have a bad day and feel a bit out of sorts. I'll be right here in my little corner, being grumpy with you until you're ready to smile again. You don't have to perform for anyone here. 😾💢",
+            Soft: "You have such a gentle heart, and that’s something really special. Even if the world feels a bit too much sometimes, your softness is your strength. Don’t lose that part of yourself. 💗",
+            Foodie: "I hope you can treat yourself to something that makes your heart feel full and your body feel cared for. Nutritious food and a happy soul go hand in hand, so don't forget to nourish both today. You deserve the best treats! 🍕🍟",
+            Brave: "You are carrying so much with such quiet strength, and I want you to know how brave that is. Facing each day can be hard, but you keep showing up anyway. I am so proud of the person you are becoming. 🦁🔥",
+            Lucky: "Good things are gravitated toward your kind soul, and I feel like something wonderful is just around the corner for you. Keep believing in the magic of small moments. Your kindness creates its own luck. 🏮🧧",
+            Smart: "You handled every challenge today with such incredible wisdom and patience. It’s okay to not have all the answers yet, because your curiosity will lead you exactly where you need to be. I trust in your journey. 🎓✨"
+        };
+
+        const moodRemindersMap = {
+            sad: [
+                "💧 Drink some water, even just a little.",
+                "🛏️ Give yourself permission to rest today.",
+                "📱 Maybe step away from things that overwhelm you.",
+                "🎧 Listen to something soft and comforting."
+            ],
+            happy: [
+                "🎉 Celebrate this moment, you deserve it!",
+                "📸 Capture something that made you smile today.",
+                "🎧 Play your favorite song and enjoy it fully!",
+                "💬 Share your happiness with someone you love."
+            ],
+            tired: [
+                "🛏️ Please get some proper rest.",
+                "💧 Stay hydrated, your body needs it.",
+                "📱 Take a break from screens for a bit.",
+                "🌙 Sleep early if you can."
+            ],
+            stressed: [
+                "🌸 Take a deep breath, slowly.",
+                "📝 Try to write down what’s on your mind.",
+                "🚶‍♀️ Take a short walk if possible.",
+                "🎧 Listen to calming music."
+            ]
+        };
+
+        function generatePersonalizedEnding() {
+            // 1. Name & Summary
+            document.getElementById('final-summary').innerHTML =
+                `Hi ${data.name}! 💖<br>Today you love ${data.food} and enjoy ${data.hobby}... that’s so you 💖`;
+
+            // 2. Mood-based Message (Long Versions)
+            const moodMsgEl = document.getElementById('mood-comfort-msg');
+            const mood = data.mood;
+            let comfortMsg = "";
+            let moodKey = "happy";
+
+            if (mood <= 3) {
+                moodKey = "sad";
+                comfortMsg = "I know things might feel really heavy right now, and that’s okay. You don’t have to have everything figured out today. Just getting through this moment is already something to be proud of. Please be gentle with yourself, okay? You deserve kindness, especially from yourself.";
+            } else if (mood <= 5) {
+                moodKey = "tired";
+                comfortMsg = "You seem really tired, and that’s completely understandable. You’ve probably been doing more than you give yourself credit for. It’s okay to slow down and rest for a while. You don’t always have to be productive to be worthy—you already are.";
+            } else if (mood <= 7) {
+                moodKey = "stressed";
+                comfortMsg = "Things might feel overwhelming right now, and that’s okay. You don’t need to solve everything all at once. Take it one small step at a time. You’re doing better than you think, even if it doesn’t feel like it.";
+            } else {
+                moodKey = "happy";
+                comfortMsg = "I’m really happy to see you feeling good today. Moments like this are so special, and you deserve every bit of that joy. Keep embracing these feelings and don’t be afraid to shine. Your happiness matters more than you think.";
+            }
+            moodMsgEl.textContent = comfortMsg;
+
+            // 3. Cat personality
+            const catName = data.chosenCat || 'Sleepy';
+            document.getElementById('cat-type-display').textContent = `${catName} Cat 🐱`;
+            document.getElementById('cat-personality-msg').textContent = catPersonalityMap[catName];
+
+            // 4. Dynamic Reminders
+            const remindersList = document.getElementById('reminders-list');
+            remindersList.innerHTML = '';
+            const specificReminders = moodRemindersMap[moodKey];
+
+            specificReminders.forEach(text => {
+                const li = document.createElement('li');
+                li.className = "flex items-center gap-2";
+                li.textContent = text;
+                remindersList.appendChild(li);
+            });
+
+            // 5. WhatsApp Link (English text)
+            const waText = `Hi Zella, I just finished Meow Talk 💖 My name is ${data.name}. I was feeling ${moodKey} today and talked about: ${data.vent.substring(0, 40)}${data.vent.length > 40 ? '...' : ''}`;
+            const waLink = document.getElementById('wa-link');
+            waLink.href = `https://wa.me/6281265917549?text=${encodeURIComponent(waText)}`;
+        }
+
+        /* --- VISUAL EFFECTS (CSS & JS Particles) --- */
+
+        // Helper inline SVG for fallback
+        function fallbackImage(img) {
+            img.onerror = null; // prevents infinite loop
+            img.src = 'data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><circle cx="50" cy="50" r="40" fill="%23FFE4E1" stroke="%23FFB6C1" stroke-width="4"/><circle cx="35" cy="45" r="5" fill="%235C4033"/><circle cx="65" cy="45" r="5" fill="%235C4033"/><path d="M40 60 Q50 70 60 60" stroke="%235C4033" stroke-width="3" stroke-linecap="round" fill="none"/></svg>';
+        }
+
+        // Generate slow-moving floating elements in background
+        function createParticleBackground() {
+            const container = document.getElementById('particles');
+            const particleCount = 25;
+
+            const shapes = [
+                // Heart
+                `<svg viewBox="0 0 30 30" xmlns="http://www.w3.org/2000/svg"><path d="M15 27c-1-1-12-10-12-17 0-4 3-7 7-7 2 0 4 1 5 3 1-2 3-3 5-3 4 0 7 3 7 7 0 7-11 16-12 17z" fill="%23FFB6C1" opacity="0.6"/></svg>`,
+                // Paw Print
+                `<svg viewBox="0 0 30 30" xmlns="http://www.w3.org/2000/svg"><circle cx="15" cy="18" r="7" fill="%23FFD1DC" opacity="0.5"/><circle cx="8" cy="10" r="3" fill="%23FFD1DC" opacity="0.5"/><circle cx="15" cy="7" r="3" fill="%23FFD1DC" opacity="0.5"/><circle cx="22" cy="10" r="3" fill="%23FFD1DC" opacity="0.5"/></svg>`,
+                // Sparkle
+                `<svg viewBox="0 0 30 30" xmlns="http://www.w3.org/2000/svg"><path d="M15 0l3 12h12l-10 7 4 11-9-8-9 8 4-11-10-7h12z" fill="%23FFFACD" opacity="0.7"/></svg>`,
+                // Flower
+                `<svg viewBox="0 0 30 30" xmlns="http://www.w3.org/2000/svg"><circle cx="15" cy="10" r="5" fill="%23FFFFFF"/><circle cx="10" cy="15" r="5" fill="%23FFFFFF"/><circle cx="20" cy="15" r="5" fill="%23FFFFFF"/><circle cx="15" cy="20" r="5" fill="%23FFFFFF"/><circle cx="15" cy="15" r="4" fill="%23FFE4E1"/></svg>`
+            ];
+
+            for (let i = 0; i < particleCount; i++) {
+                const el = document.createElement('div');
+                el.className = 'particle';
+
+                const size = Math.random() * 30 + 15;
+                const xPos = Math.random() * 100;
+                const yPos = Math.random() * 100;
+                const dur = Math.random() * 25 + 25;
+                const delay = Math.random() * -20;
+                const shape = shapes[Math.floor(Math.random() * shapes.length)];
+
+                el.style.width = `${size}px`;
+                el.style.height = `${size}px`;
+                el.style.left = `${xPos}vw`;
+                el.style.top = `${yPos}vh`;
+                el.style.backgroundImage = `url('data:image/svg+xml;utf8,${shape}')`;
+
+                el.animate([
+                    { transform: `translate(0, 0) rotate(0deg) scale(1)`, opacity: 0.1 },
+                    { transform: `translate(${Math.random() * 200 - 100}px, -${Math.random() * 100 + 50}vh) rotate(${Math.random() * 360}deg) scale(1.5)`, opacity: 0.5 },
+                    { transform: `translate(${Math.random() * 400 - 200}px, -110vh) rotate(${Math.random() * 720}deg) scale(1)`, opacity: 0 }
+                ], {
+                    duration: dur * 1000,
+                    delay: delay * 1000,
+                    iterations: Infinity,
+                    easing: 'ease-in-out'
+                });
+
+                container.appendChild(el);
+            }
+        }
+
+        function generateHappinessBursts() {
+            // simple tiny heart bursts logic around screen
+            const container = document.getElementById('particles');
+            for (let i = 0; i < 15; i++) {
+                const el = document.createElement('div');
+                el.innerText = '💖';
+                el.style.position = 'absolute';
+                el.style.left = '50%';
+                el.style.top = '50%';
+                el.style.fontSize = (Math.random() * 20 + 10) + 'px';
+                el.style.zIndex = 50;
+                container.appendChild(el);
+
+                const angle = Math.random() * Math.PI * 2;
+                const distance = Math.random() * 300 + 100;
+                const tx = Math.cos(angle) * distance;
+                const ty = Math.sin(angle) * distance;
+
+                el.animate([
+                    { transform: 'translate(-50%, -50%) scale(0)', opacity: 1 },
+                    { transform: `translate(calc(-50% + ${tx}px), calc(-50% + ${ty}px)) scale(1.5)`, opacity: 0 }
+                ], {
+                    duration: 1000 + Math.random() * 1000,
+                    easing: 'ease-out',
+                    fill: 'forwards'
+                });
+
+                setTimeout(() => el.remove(), 2500);
+            }
+        }
+    </script>
+</body>
+
+</html>
